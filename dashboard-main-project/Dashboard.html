@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Portofolio INSANOVA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <style>
+    :root {
+      --bpjs-green: #16a34a;
+      --bpjs-emerald: #10b981;
+      --bpjs-teal: #0d9488;
+      --bpjs-sky: #0284c7;
+      --bpjs-blue-soft: #e0f2fe;
+      --bpjs-mint-soft: #dcfce7;
+      --bpjs-lime-soft: #ecfccb;
+      --brand-ink: #0f3542;
+      --text-main: #132a35;
+      --text-muted: #5b7380;
+      --border-soft: rgba(186, 218, 206, 0.75);
+      --glass-bg: rgba(255, 255, 255, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: #f2fbf6;
+      color: var(--text-main);
+      font-size: 13px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ==================== SOFT AURORA BPJSTK BACKGROUND ==================== */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(167, 243, 208, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(186, 230, 253, 0.65) 0%, transparent 48%),
+        radial-gradient(circle at 75% 85%, rgba(217, 249, 157, 0.45) 0%, transparent 50%),
+        linear-gradient(135deg, #f3fcf7 0%, #eff9fe 55%, #f5fdf4 100%);
+    }
+    .bg-canvas svg { width: 100%; height: 100%; display: block; opacity: 0.75; }
+
+    /* ==================== TOP HEADER (AIRY & CLEAN) ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(186, 218, 206, 0.65);
+      box-shadow: 0 4px 20px rgba(13, 148, 136, 0.05);
+      flex-wrap: wrap;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-logo-img {
+      display: block;
+      object-fit: contain;
+      flex-shrink: 0;
+      mix-blend-mode: multiply;
+    }
+    .logo-bpjs-img { height: 40px; width: auto; }
+    .logo-insanova-img { height: 44px; width: auto; }
+
+    .header-divider {
+      width: 2px;
+      height: 34px;
+      background: linear-gradient(180deg, #10b981, #0ea5e9);
+      border-radius: 99px;
+    }
+
+    .header-title h1 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--brand-ink);
+      letter-spacing: 0.25px;
+      line-height: 1.15;
+    }
+    .header-title p {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .update-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fcfa;
+      border: 1px solid #cce7dc;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+    .update-pill .u-lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .update-pill .u-val { font-size: 11.5px; font-weight: 800; color: var(--brand-ink); }
+
+    /* ==================== WORKSPACE & SOFT GLASS SIDEBAR ==================== */
+    .workspace {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex: 1;
+    }
+
+    .sidebar {
+      width: 222px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid rgba(186, 218, 206, 0.65);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: #365361;
+      font-size: 13px;
+      font-weight: 700;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      text-decoration: none;
+      width: 100%;
+      transition: all 0.16s ease;
+    }
+    .nav-btn:hover {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #bbf7d0;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+    }
+
+    .sidebar-guide {
+      margin-top: 14px;
+      padding: 14px 13px;
+      background: linear-gradient(160deg, #f0fdf4 0%, #f0f9ff 100%);
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      color: #334e5c;
+      font-size: 11.5px;
+      line-height: 1.48;
+    }
+    .sidebar-guide-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--brand-ink);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(14, 165, 233, 0.18);
+    }
+    .guide-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sidebar-guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .sidebar-guide-list li a {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: #476370;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .sidebar-guide-list li a:hover { color: #0284c7; }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #15803d;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    /* ==================== MAIN CONTENT ==================== */
+    .main-content {
+      flex: 1;
+      padding: 20px 26px 52px 26px;
+      min-width: 0;
+    }
+    .content-container {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ==================== SOFT PASTEL HERO BANNER ==================== */
+    .hero-banner {
+      background: linear-gradient(120deg, #dcfce7 0%, #e0f2fe 52%, #ecfccb 100%);
+      border: 1px solid rgba(134, 239, 172, 0.8);
+      border-radius: 20px;
+      padding: 22px 26px;
+      color: var(--brand-ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.08);
+      position: relative;
+      overflow: hidden;
+      flex-wrap: wrap;
+    }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      top: -50px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #86efac;
+      color: #15803d;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      margin-bottom: 8px;
+    }
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0b3948;
+      line-height: 1.25;
+      margin-bottom: 5px;
+    }
+    .hero-desc {
+      font-size: 12.5px;
+      color: #355663;
+      max-width: 680px;
+      line-height: 1.48;
+      font-weight: 500;
+    }
+    .hero-stats-pill {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 1;
+    }
+    .hero-mini-stat {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(186, 230, 253, 0.9);
+      border-radius: 15px;
+      padding: 11px 17px;
+      text-align: center;
+      min-width: 108px;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.06);
+    }
+    .hero-mini-stat .hms-val { font-size: 20px; font-weight: 800; color: #0d9488; line-height: 1.1; }
+    .hero-mini-stat .hms-lbl { font-size: 10.5px; font-weight: 700; color: #526d7a; margin-top: 3px; }
+
+    /* ==================== FILTER BAR ==================== */
+    .filter-bar {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+      box-shadow: 0 4px 16px rgba(13, 148, 136, 0.04);
+    }
+    @media (max-width: 1120px) { .filter-bar { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .filter-bar { grid-template-columns: 1fr; } }
+
+    .filter-group label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #2c5261;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+    }
+    .filter-group select {
+      width: 100%;
+      padding: 8.5px 12px;
+      border: 1px solid #cce3da;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #ffffff;
+      cursor: pointer;
+    }
+    .filter-group select:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    .filter-actions { display: flex; gap: 8px; }
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8.5px 14px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #cce3da;
+      background: #ffffff;
+      color: var(--brand-ink);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-action:hover { background: #f0fdf4; border-color: #86efac; }
+    .btn-action.primary {
+      background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .btn-action.primary:hover { opacity: 0.93; }
+
+    /* ==================== 6 SOFT KPI SCORECARDS ==================== */
+    .kpi-six-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 1300px) { .kpi-six-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 680px) { .kpi-six-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-card {
+      background: var(--glass-bg);
+      border: 1px solid #d5ebe2;
+      border-radius: 16px;
+      padding: 15px 16px;
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.05);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgba(13, 148, 136, 0.1);
+    }
+    .kpi-card.sky { background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%); border-color: #bae6fd; }
+    .kpi-card.teal { background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%); border-color: #99f6e4; }
+    .kpi-card.green { background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); border-color: #bbf7d0; }
+    .kpi-card.amber { background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%); border-color: #fde68a; }
+    .kpi-card.slate { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border-color: #e2e8f0; }
+    .kpi-card.rose { background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%); border-color: #fecdd3; }
+
+    .kpi-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: #4b6673;
+    }
+    .kpi-mini-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .kpi-mini-badge.green { background: #dcfce7; color: #15803d; }
+    .kpi-mini-badge.amber { background: #fef3c7; color: #b45309; }
+    .kpi-mini-badge.rose { background: #ffe4e6; color: #be123c; }
+    .kpi-mini-badge.slate { background: #f1f5f9; color: #475569; }
+
+    .kpi-num { font-size: 27px; font-weight: 800; line-height: 1.1; color: #0369a1; }
+    .kpi-num.teal { color: #0d9488; }
+    .kpi-num.green { color: #15803d; }
+    .kpi-num.amber { color: #d97706; }
+    .kpi-num.slate { color: #475569; }
+    .kpi-num.rose { color: #e11d48; }
+
+    .kpi-sub { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 6px; }
+
+    /* ==================== SHARED PANEL CARD (LIGHT & SOFT HEADER) ==================== */
+    .panel-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 20px rgba(13, 148, 136, 0.05);
+      min-width: 0;
+    }
+    .panel-header {
+      background: linear-gradient(90deg, #f0fdf4 0%, #f0f9ff 100%);
+      color: var(--brand-ink);
+      padding: 13px 18px;
+      border-bottom: 1px solid #d5ebe2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .panel-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-transform: uppercase;
+      color: #0f3d4c;
+    }
+    .title-icon-pill {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #dcfce7;
+      color: #15803d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .title-icon-pill.sky { background: #e0f2fe; color: #0284c7; }
+    .title-icon-pill.amber { background: #fef3c7; color: #d97706; }
+
+    .panel-badge {
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3.5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* ==================== 3-COLUMN CHARTS ROW ==================== */
+    .three-col-charts {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1.05fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 1240px) { .three-col-charts { grid-template-columns: 1fr; } }
+
+    .chart-body-pad {
+      padding: 15px 18px 17px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 235px;
+    }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #355260;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dot-sq { width: 11px; height: 11px; border-radius: 4px; display: inline-block; }
+
+    .pie-center-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+    .pie-center-num { font-size: 25px; font-weight: 800; color: var(--brand-ink); line-height: 1.05; }
+    .pie-center-sub { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+
+    .charter-callout {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 13px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .charter-callout.ok {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .callout-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #fef3c7;
+      color: #d97706;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .charter-callout.ok .callout-icon { background: #dcfce7; color: #16a34a; }
+    .callout-num { font-size: 22px; font-weight: 800; color: #d97706; line-height: 1; }
+    .charter-callout.ok .callout-num { color: #16a34a; }
+    .callout-text { font-size: 12px; font-weight: 700; color: #334e5c; line-height: 1.3; }
+
+    /* ==================== PHASE & RISK STRIP ==================== */
+    .two-col-strip {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 1100px) { .two-col-strip { grid-template-columns: 1fr; } }
+
+    .phase-pills-grid {
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .phase-box {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      border-radius: 13px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .phase-box-title { font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase; }
+    .phase-box-val { font-size: 22px; font-weight: 800; color: var(--brand-ink); }
+    .phase-box-sub { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+    /* ==================== PORTFOLIO DIRECTORY SECTION ==================== */
+    .directory-controls {
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.7);
+      border-bottom: 1px solid #d5ebe2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .tab-pill {
+      padding: 6.5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #cce3da;
+      background: #ffffff;
+      color: #365361;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-pill:hover { background: #ecfdf5; border-color: #86efac; }
+    .tab-pill.active {
+      background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.22);
+    }
+
+    .right-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      border: 1px solid #cce3da;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 12px;
+      color: var(--text-main);
+      outline: none;
+      min-width: 245px;
+    }
+    .search-input:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12); }
+
+    .view-toggle {
+      display: inline-flex;
+      background: #eaf6f1;
+      padding: 3px;
+      border-radius: 11px;
+      border: 1px solid #cce3da;
+    }
+    .view-btn {
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4b6673;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .view-btn.active {
+      background: #ffffff;
+      color: #0d9488;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.12);
+    }
+
+    /* CARDS GRID VIEW */
+    .cards-grid-wrap {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 1260px) { .cards-grid-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 780px) { .cards-grid-wrap { grid-template-columns: 1fr; } }
+
+    .inno-card {
+      background: #ffffff;
+      border: 1px solid #d5ebe2;
+      border-radius: 17px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.04);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .inno-card:hover {
+      transform: translateY(-3px);
+      border-color: #34d399;
+      box-shadow: 0 12px 26px rgba(16, 185, 129, 0.12);
+    }
+    .inno-card::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, #10b981, #34d399);
+    }
+    .inno-card.is-progress::before { background: linear-gradient(180deg, #0ea5e9, #38bdf8); }
+    .inno-card.is-blocked::before { background: linear-gradient(180deg, #f43f5e, #fb7185); }
+    .inno-card.is-notstarted::before { background: #cbd5e1; }
+
+    .ic-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .juara-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .ic-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--brand-ink);
+      line-height: 1.35;
+    }
+    .ic-group {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0d9488;
+      margin-top: 2px;
+    }
+    .ic-team {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .ic-meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .meta-chip {
+      font-size: 11px;
+      font-weight: 700;
+      background: #f3faf7;
+      border: 1px solid #dcf0e8;
+      color: #2c5261;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .ic-prog-box {
+      background: #f7fcfa;
+      border: 1px solid #dcf0e8;
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+    .ic-prog-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .ic-prog-track {
+      width: 100%;
+      height: 7px;
+      background: #e2f1eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ic-prog-fill { height: 100%; border-radius: 999px; }
+
+    .ic-note {
+      font-size: 11.5px;
+      color: #78350f;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 9px;
+      padding: 6px 10px;
+      line-height: 1.35;
+    }
+    .ic-note.ok-note {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .ic-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed #cce3da;
+      gap: 8px;
+    }
+    .ic-docs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .doc-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      transition: all 0.14s ease;
+    }
+    .doc-link-btn:hover { background: #0284c7; color: #ffffff; }
+    .doc-link-btn.materi {
+      background: #dcfce7;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+    .doc-link-btn.materi:hover { background: #16a34a; color: #ffffff; }
+
+    .doc-tag-muted {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3.5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .st-completed { background: #dcfce7; color: #15803d; }
+    .st-inprogress { background: #e0f2fe; color: #0369a1; }
+    .st-blocked { background: #ffe4e6; color: #be123c; }
+    .st-notstarted { background: #f1f5f9; color: #475569; }
+
+    /* TABLE VIEW */
+    .table-scroll {
+      max-height: 580px;
+      overflow: auto;
+      margin: 16px;
+      border: 1px solid #cce3da;
+      border-radius: 13px;
+      display: none;
+      background: #ffffff;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+    table.data-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #e6f7f0;
+      color: var(--brand-ink);
+      border-bottom: 1.5px solid #bae6fd;
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 11px 11px;
+      white-space: nowrap;
+    }
+    table.data-table tbody td {
+      padding: 10px 11px;
+      border-bottom: 1px solid #edf5f1;
+      vertical-align: top;
+      color: #334e5c;
+    }
+    table.data-table tbody tr:hover { background-color: #f4fbf8; cursor: pointer; }
+
+    /* DETAIL MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 53, 66, 0.45);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 20px;
+      max-width: 650px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 24px 50px rgba(13, 148, 136, 0.22);
+      border: 1px solid #bae6fd;
+    }
+    .modal-hdr {
+      background: linear-gradient(120deg, #dcfce7 0%, #e0f2fe 100%);
+      color: var(--brand-ink);
+      border-bottom: 1px solid #bae6fd;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-body {
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .modal-field { background: #f7fcfa; border: 1px solid #dcf0e8; border-radius: 12px; padding: 10px 13px; }
+    .modal-field.full { grid-column: 1 / -1; }
+    .modal-lbl { font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 3px; }
+    .modal-val { font-weight: 700; color: var(--brand-ink); line-height: 1.45; }
+
+    /* LOADING OVERLAY */
+    #loadingOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(242, 251, 246, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      gap: 12px;
+    }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid #d1fae5;
+      border-top-color: #10b981;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 860px) { .sidebar { display: none; } }
+  </style>
+</head>
+<body>
+
+  <!-- SOFT BPJS/INSANOVA WAVE BACKGROUND -->
+  <div class="bg-canvas">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="softLime" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#bef264" stop-opacity="0.32"/>
+          <stop offset="50%" stop-color="#6ee7b7" stop-opacity="0.24"/>
+          <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.28"/>
+        </linearGradient>
+        <linearGradient id="softSky" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.45"/>
+          <stop offset="60%" stop-color="#a7f3d0" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#d9f99d" stop-opacity="0.26"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#softLime)" d="M0,0 L1440,0 L1440,250 C1160,130 800,320 440,200 C210,120 85,180 0,230 Z"/>
+      <path fill="url(#softSky)" d="M0,470 C350,350 730,560 1130,390 C1290,320 1385,330 1440,350 L1440,900 L0,900 Z"/>
+    </svg>
+  </div>
+
+  <div id="loadingOverlay">
+    <div class="spinner"></div>
+    <div style="font-weight: 700; color: #0f3542; font-size: 13.5px;">Memuat Portal Portofolio INSANOVA...</div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand-cluster">
+      <img id="imgBpjs" class="brand-logo-img logo-bpjs-img" alt="Nama Instansi" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/>" />
+      <img id="imgInsanova" class="brand-logo-img logo-insanova-img" alt="INSANOVA" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/>" />
+      <div class="header-divider"></div>
+      <div class="header-title">
+        <h1>PORTAL PORTOFOLIO INSANOVA</h1>
+        <p>Direktori &amp; Pemantauan Implementasi Inovasi</p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <span class="live-badge"><span class="live-dot"></span>Live Sync Master Data</span>
+      <div class="update-pill">
+        <div>
+          <div class="u-lbl">Update Data</div>
+          <div class="u-val" id="headerUpdateVal">Memuat...</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <!-- SOFT GLASS SIDEBAR -->
+    <aside class="sidebar">
+      <button type="button" class="nav-btn active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Beranda Portofolio
+      </button>
+
+      <button type="button" class="nav-btn" onclick="document.getElementById('sec-visual-analitik').scrollIntoView({behavior:'smooth'})">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        Analitik Portofolio
+      </button>
+
+      <button type="button" class="nav-btn" onclick="document.getElementById('sec-direktori-proyek').scrollIntoView({behavior:'smooth'})">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        Daftar Proyek Inovasi
+      </button>
+
+      <div class="sidebar-guide">
+        <div class="sidebar-guide-title">
+          <span class="guide-icon">i</span>
+          <span>Panduan Portal</span>
+        </div>
+        <ol class="sidebar-guide-list">
+          <li>
+            <a href="#sec-kpi">
+              <span class="step-num">1</span>
+              <span><strong>Ringkasan Eksekutif:</strong> Capaian rata-rata seluruh inovasi terdaftar.</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sec-visual-analitik">
+              <span class="step-num">2</span>
+              <span><strong>Tren &amp; Charter:</strong> Komparasi antar tahun dan kelengkapan dokumen.</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sec-direktori-proyek">
+              <span class="step-num">3</span>
+              <span><strong>Direktori Proyek:</strong> Klik kartu/baris untuk detail tim &amp; dokumen.</span>
+            </a>
+          </li>
+        </ol>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <div class="content-container">
+
+        <!-- HERO BANNER -->
+        <section class="hero-banner">
+          <div>
+            <div class="hero-tag">🌿 PORTOFOLIO INOVASI INSANOVA</div>
+            <div class="hero-title">Pusat Registrasi &amp; Monitoring Implementasi Inovasi</div>
+            <div class="hero-desc">
+              Pantau seluruh portofolio proyek inovasi INSANOVA lintas tahun dan unit kerja, kelengkapan Project Charter, hingga akses cepat materi presentasi sebelum masuk ke tracking detail masing-masing proyek.
+            </div>
+          </div>
+          <div class="hero-stats-pill">
+            <div class="hero-mini-stat">
+              <div class="hms-val" id="heroYearSpan">-</div>
+              <div class="hms-lbl">Rentang Tahun</div>
+            </div>
+            <div class="hero-mini-stat">
+              <div class="hms-val" id="heroKanwilCount">0</div>
+              <div class="hms-lbl">Kanwil / Unit</div>
+            </div>
+            <div class="hero-mini-stat">
+              <div class="hms-val" id="heroCompletionRate">0%</div>
+              <div class="hms-lbl">Tingkat Selesai</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FILTER BAR -->
+        <section class="filter-bar">
+          <div class="filter-group">
+            <label for="filterTahun">Tahun INSANOVA</label>
+            <select id="filterTahun" onchange="applyFilters()">
+              <option value="ALL">Semua Tahun</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterKanwil">Kanwil / Unit Kerja</label>
+            <select id="filterKanwil" onchange="applyFilters()">
+              <option value="ALL">Semua Kanwil</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterStatus">Status Implementasi</label>
+            <select id="filterStatus" onchange="applyFilters()">
+              <option value="ALL">Semua Status</option>
+              <option value="Completed">Completed</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Blocked">Blocked</option>
+              <option value="Not Started">Not Started</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterPic">PIC Deputi / Bidang</label>
+            <select id="filterPic" onchange="applyFilters()">
+              <option value="ALL">Semua PIC</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button type="button" class="btn-action" onclick="resetFilters()">Reset</button>
+            <button type="button" class="btn-action primary" onclick="loadData()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              Refresh Data
+            </button>
+          </div>
+        </section>
+
+        <!-- 6 SOFT KPI SCORECARDS -->
+        <section class="kpi-six-grid" id="sec-kpi">
+          <div class="kpi-card sky">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Total Inovasi</span>
+              <span class="kpi-mini-badge">Terdaftar</span>
+            </div>
+            <div class="kpi-num" id="kpiTotal">0</div>
+            <div class="kpi-sub">Total proyek dalam portofolio</div>
+          </div>
+
+          <div class="kpi-card teal">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Average Progress</span>
+              <span class="kpi-mini-badge green">Capaian</span>
+            </div>
+            <div class="kpi-num teal" id="kpiAvgProg">0.00%</div>
+            <div class="kpi-sub">Rata-rata progres keseluruhan</div>
+          </div>
+
+          <div class="kpi-card green">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Completed</span>
+              <span class="kpi-mini-badge green" id="kpiCompletedPct">0%</span>
+            </div>
+            <div class="kpi-num green" id="kpiCompleted">0</div>
+            <div class="kpi-sub">Implementasi selesai 100%</div>
+          </div>
+
+          <div class="kpi-card amber">
+            <div class="kpi-top-row">
+              <span class="kpi-label">In Progress</span>
+              <span class="kpi-mini-badge amber" id="kpiInProgressPct">0%</span>
+            </div>
+            <div class="kpi-num amber" id="kpiInProgress">0</div>
+            <div class="kpi-sub">Sedang tahap pengembangan</div>
+          </div>
+
+          <div class="kpi-card slate">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Not Started</span>
+              <span class="kpi-mini-badge slate" id="kpiNotStartedPct">0%</span>
+            </div>
+            <div class="kpi-num slate" id="kpiNotStarted">0</div>
+            <div class="kpi-sub">Belum dimulai</div>
+          </div>
+
+          <div class="kpi-card rose">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Blocked</span>
+              <span class="kpi-mini-badge rose" id="kpiBlockedPct">0%</span>
+            </div>
+            <div class="kpi-num rose" id="kpiBlocked">0</div>
+            <div class="kpi-sub">Terkendala / butuh eskalasi</div>
+          </div>
+        </section>
+
+        <!-- 3 DIAGRAM ANALITIK -->
+        <section class="three-col-charts" id="sec-visual-analitik">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title">
+                <span class="title-icon-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                </span>
+                <span>Tren Rata-rata Progres per Tahun</span>
+              </div>
+            </div>
+            <div class="chart-body-pad">
+              <div class="legend-inline">
+                <span class="legend-item"><i class="dot-sq" style="background:#10b981;"></i>Progres Selesai (100%)</span>
+                <span class="legend-item"><i class="dot-sq" style="background:#38bdf8;"></i>Progres In Progress (&lt;100%)</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="yearTrendChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title">
+                <span class="title-icon-pill sky">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                </span>
+                <span>Distribusi Status Implementasi</span>
+              </div>
+            </div>
+            <div class="chart-body-pad">
+              <div class="chart-canvas-wrap">
+                <canvas id="statusPieChart"></canvas>
+                <div class="pie-center-overlay">
+                  <div class="pie-center-num" id="pieCenterNum">0</div>
+                  <div class="pie-center-sub">Inovasi</div>
+                </div>
+              </div>
+              <div class="legend-inline">
+                <span class="legend-item"><i class="dot-sq" style="background:#10b981;"></i>Completed</span>
+                <span class="legend-item"><i class="dot-sq" style="background:#0ea5e9;"></i>In Progress</span>
+                <span class="legend-item"><i class="dot-sq" style="background:#f43f5e;"></i>Blocked</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title">
+                <span class="title-icon-pill amber">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                </span>
+                <span>Kesiapan Project Charter</span>
+              </div>
+              <span class="panel-badge" id="charterWajibBadge">Wajib Charter: 0</span>
+            </div>
+            <div class="chart-body-pad">
+              <div class="chart-canvas-wrap" style="height: 175px;">
+                <canvas id="charterBarChart"></canvas>
+              </div>
+              <div class="charter-callout" id="charterCalloutBox">
+                <div class="callout-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </div>
+                <div class="callout-num" id="charterBelumCount">0</div>
+                <div class="callout-text" id="charterCalloutText">proyek masih belum memiliki Project Charter</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CURRENT PHASE & RISK LEVEL -->
+        <section class="two-col-strip">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title">
+                <span class="title-icon-pill sky">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                </span>
+                <span>Sebaran Tahapan Proyek (Current Phase)</span>
+              </div>
+            </div>
+            <div class="phase-pills-grid">
+              <div class="phase-box">
+                <span class="phase-box-title">Initiation</span>
+                <span class="phase-box-val" id="phaseInitCount">0</span>
+                <span class="phase-box-sub">Penyusunan konsep &amp; charter</span>
+              </div>
+              <div class="phase-box" style="background:#fffbeb; border-color:#fde68a;">
+                <span class="phase-box-title" style="color:#b45309;">Execution</span>
+                <span class="phase-box-val" style="color:#d97706;" id="phaseExecCount">0</span>
+                <span class="phase-box-sub">Pengembangan &amp; uji coba</span>
+              </div>
+              <div class="phase-box" style="background:#f0fdf4; border-color:#bbf7d0;">
+                <span class="phase-box-title" style="color:#15803d;">Closing</span>
+                <span class="phase-box-val" style="color:#16a34a;" id="phaseCloseCount">0</span>
+                <span class="phase-box-sub">Implementasi &amp; evaluasi akhir</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title">
+                <span class="title-icon-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                </span>
+                <span>Profil Risiko Portofolio (Risk Level)</span>
+              </div>
+            </div>
+            <div class="phase-pills-grid" style="grid-template-columns: repeat(2, 1fr);">
+              <div class="phase-box" style="background:#fff1f2; border-color:#fecdd3;">
+                <span class="phase-box-title" style="color:#be123c;">High Risk</span>
+                <span class="phase-box-val" style="color:#e11d48;" id="riskHighCount">0</span>
+                <span class="phase-box-sub">Butuh atensi &amp; mitigasi prioritas</span>
+              </div>
+              <div class="phase-box" style="background:#f0fdfa; border-color:#99f6e4;">
+                <span class="phase-box-title" style="color:#0f766e;">Medium / Low Risk</span>
+                <span class="phase-box-val" style="color:#0d9488;" id="riskMedLowCount">0</span>
+                <span class="phase-box-sub">Terkendali sesuai jadwal PIC</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DIREKTORI PORTOFOLIO INOVASI -->
+        <section class="panel-card" id="sec-direktori-proyek">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="title-icon-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+              </span>
+              <span>DIREKTORI PROYEK INOVASI INSANOVA</span>
+            </div>
+            <span class="panel-badge" id="dirTotalBadge">0 Inovasi Ditampilkan</span>
+          </div>
+
+          <div class="directory-controls">
+            <div class="tab-pills" id="quickTabPills">
+              <button type="button" class="tab-pill active" data-tab="ALL" onclick="setQuickTab('ALL', this)">Semua (0)</button>
+              <button type="button" class="tab-pill" data-tab="ONGOING" onclick="setQuickTab('ONGOING', this)">Sedang Berjalan (0)</button>
+              <button type="button" class="tab-pill" data-tab="COMPLETED" onclick="setQuickTab('COMPLETED', this)">Selesai (0)</button>
+              <button type="button" class="tab-pill" data-tab="BLOCKED" onclick="setQuickTab('BLOCKED', this)">Terkendala (0)</button>
+            </div>
+
+            <div class="right-tools">
+              <input type="text" class="search-input" id="searchDirectory" placeholder="Cari nama inovasi, tim, kanwil, PIC..." oninput="renderDirectory()" />
+              <div class="view-toggle">
+                <button type="button" class="view-btn active" id="btnViewCard" onclick="switchDirectoryView('card')">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                  Kartu
+                </button>
+                <button type="button" class="view-btn" id="btnViewTable" onclick="switchDirectoryView('table')">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                  Tabel
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD VIEW -->
+          <div class="cards-grid-wrap" id="cardsGridContainer"></div>
+
+          <!-- TABLE VIEW -->
+          <div class="table-scroll" id="tableContainer">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Inovasi &amp; Kelompok</th>
+                  <th>Tahun / Juara</th>
+                  <th>Kanwil</th>
+                  <th>Status</th>
+                  <th>Progres</th>
+                  <th>Phase</th>
+                  <th>Charter</th>
+                  <th>Materi</th>
+                  <th>Dashboard</th>
+                  <th>PIC</th>
+                  <th>Due Date</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyDirectory"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL DETAIL INOVASI -->
+  <div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <div class="modal-hdr">
+        <div style="font-weight:800; font-size:14.5px;" id="modalTitle">Detail Inovasi</div>
+        <button type="button" onclick="closeModal()" style="background:none;border:none;color:#0f3542;font-size:22px;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    var ALL_ITEMS = [];
+    var FILTERED_ITEMS = [];
+    var CURRENT_QUICK_TAB = 'ALL';
+    var CURRENT_VIEW_MODE = 'card';
+
+    var yearTrendChart = null;
+    var statusPieChart = null;
+    var charterBarChart = null;
+
+    if (typeof ChartDataLabels !== 'undefined') {
+      Chart.register(ChartDataLabels);
+      Chart.defaults.font.family = "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof google.script.run.getBrandLogos === 'function') {
+        google.script.run
+          .withSuccessHandler(function(logos) {
+            if (logos && logos.bpjs) applyTransparentLogo(logos.bpjs, 'imgBpjs');
+            if (logos && logos.insanova) applyTransparentLogo(logos.insanova, 'imgInsanova');
+          })
+          .getBrandLogos();
+      }
+      loadData();
+    });
+
+    function applyTransparentLogo(dataUri, imgElementId) {
+      var imgEl = document.getElementById(imgElementId);
+      if (!imgEl) return;
+      var tempImg = new Image();
+      tempImg.onload = function() {
+        var canvas = document.createElement('canvas');
+        var w = tempImg.naturalWidth || tempImg.width;
+        var h = tempImg.naturalHeight || tempImg.height;
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(tempImg, 0, 0);
+        var imgData = ctx.getImageData(0, 0, w, h);
+        var data = imgData.data;
+        var minX = w, minY = h, maxX = 0, maxY = 0, hasVisiblePixel = false;
+        for (var y = 0; y < h; y++) {
+          for (var x = 0; x < w; x++) {
+            var idx = (y * w + x) * 4;
+            var r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+            var isNeutralLight = (r > 215 && g > 215 && b > 215 && Math.abs(r - g) < 15 && Math.abs(g - b) < 15);
+            if (a === 0 || isNeutralLight) {
+              data[idx + 3] = 0;
+            } else if (a > 20) {
+              hasVisiblePixel = true;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        if (hasVisiblePixel && maxX > minX && maxY > minY) {
+          var cropW = maxX - minX + 1, cropH = maxY - minY + 1;
+          var cropCanvas = document.createElement('canvas');
+          cropCanvas.width = cropW; cropCanvas.height = cropH;
+          cropCanvas.getContext('2d').drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+          imgEl.src = cropCanvas.toDataURL('image/png');
+        } else {
+          imgEl.src = canvas.toDataURL('image/png');
+        }
+      };
+      tempImg.onerror = function() { imgEl.src = dataUri; };
+      tempImg.src = dataUri;
+    }
+
+    function loadData() {
+      document.getElementById('loadingOverlay').style.display = 'flex';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          ALL_ITEMS = (res && res.items) ? res.items : [];
+          document.getElementById('headerUpdateVal').textContent =
+            (res && res.lastDataUpdate ? res.lastDataUpdate : '-');
+
+          populateDropdownFilters();
+          applyFilters();
+          document.getElementById('loadingOverlay').style.display = 'none';
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById('loadingOverlay').style.display = 'none';
+          alert('Gagal memuat data INSANOVA: ' + (err && err.message ? err.message : err));
+        })
+        .getInsanovaDashboardData();
+    }
+
+    function populateDropdownFilters() {
+      fillSelectUnique_('filterTahun', ALL_ITEMS.map(function(x) { return x.tahun; }), 'Semua Tahun');
+      fillSelectUnique_('filterKanwil', ALL_ITEMS.map(function(x) { return x.kanwil; }), 'Semua Kanwil');
+      fillSelectUnique_('filterPic', ALL_ITEMS.map(function(x) { return x.pic; }), 'Semua PIC');
+    }
+
+    function fillSelectUnique_(selectId, arr, defaultText) {
+      var sel = document.getElementById(selectId);
+      var prev = sel.value;
+      var seen = {}, list = [];
+      arr.forEach(function(v) {
+        if (v && v !== '-' && !seen[v]) { seen[v] = true; list.push(v); }
+      });
+      list.sort();
+      sel.innerHTML = '<option value="ALL">' + defaultText + '</option>';
+      list.forEach(function(v) {
+        var opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      });
+      if (seen[prev]) sel.value = prev;
+    }
+
+    function resetFilters() {
+      document.getElementById('filterTahun').value = 'ALL';
+      document.getElementById('filterKanwil').value = 'ALL';
+      document.getElementById('filterStatus').value = 'ALL';
+      document.getElementById('filterPic').value = 'ALL';
+      document.getElementById('searchDirectory').value = '';
+      CURRENT_QUICK_TAB = 'ALL';
+      document.querySelectorAll('#quickTabPills .tab-pill').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-tab') === 'ALL');
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      var fTahun = document.getElementById('filterTahun').value;
+      var fKanwil = document.getElementById('filterKanwil').value;
+      var fStatus = document.getElementById('filterStatus').value;
+      var fPic = document.getElementById('filterPic').value;
+
+      FILTERED_ITEMS = ALL_ITEMS.filter(function(it) {
+        return (fTahun === 'ALL' || it.tahun === fTahun) &&
+               (fKanwil === 'ALL' || it.kanwil === fKanwil) &&
+               (fStatus === 'ALL' || it.status === fStatus) &&
+               (fPic === 'ALL' || it.pic === fPic);
+      });
+
+      renderHeroAndKPIs();
+      renderYearTrendChart();
+      renderStatusPieChart();
+      renderCharterChart();
+      renderPhaseAndRisk();
+      updateQuickTabCounts();
+      renderDirectory();
+    }
+
+    function renderHeroAndKPIs() {
+      var total = FILTERED_ITEMS.length;
+      var completed = 0, inProgress = 0, notStarted = 0, blocked = 0, sumProg = 0;
+      var yearsSet = {}, kanwilSet = {};
+
+      FILTERED_ITEMS.forEach(function(it) {
+        sumProg += (it.progresPct || 0);
+        if (it.tahun && it.tahun !== '-') yearsSet[it.tahun] = true;
+        if (it.kanwil && it.kanwil !== '-') kanwilSet[it.kanwil] = true;
+        if (it.status === 'Completed') completed++;
+        else if (it.status === 'In Progress') inProgress++;
+        else if (it.status === 'Blocked') blocked++;
+        else notStarted++;
+      });
+
+      var yearsArr = Object.keys(yearsSet).sort();
+      var yearSpan = yearsArr.length > 1 ? (yearsArr[0] + '–' + yearsArr[yearsArr.length - 1]) : (yearsArr[0] || '-');
+      var compRate = total > 0 ? Math.round((completed / total) * 100) + '%' : '0%';
+
+      document.getElementById('heroYearSpan').textContent = yearSpan;
+      document.getElementById('heroKanwilCount').textContent = Object.keys(kanwilSet).length;
+      document.getElementById('heroCompletionRate').textContent = compRate;
+
+      var avgProg = total > 0 ? (sumProg / total).toFixed(2) : '0.00';
+      var pct = function(n) { return total > 0 ? ((n / total) * 100).toFixed(1) + '%' : '0%'; };
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiAvgProg').textContent = avgProg + '%';
+      document.getElementById('kpiCompleted').textContent = completed;
+      document.getElementById('kpiCompletedPct').textContent = pct(completed);
+      document.getElementById('kpiInProgress').textContent = inProgress;
+      document.getElementById('kpiInProgressPct').textContent = pct(inProgress);
+      document.getElementById('kpiNotStarted').textContent = notStarted;
+      document.getElementById('kpiNotStartedPct').textContent = pct(notStarted);
+      document.getElementById('kpiBlocked').textContent = blocked;
+      document.getElementById('kpiBlockedPct').textContent = pct(blocked);
+      document.getElementById('pieCenterNum').textContent = total;
+    }
+
+    function renderYearTrendChart() {
+      var yearMap = {};
+      FILTERED_ITEMS.forEach(function(it) {
+        var y = it.tahun || 'Lainnya';
+        if (!yearMap[y]) yearMap[y] = { sum: 0, count: 0 };
+        yearMap[y].sum += (it.progresPct || 0);
+        yearMap[y].count++;
+      });
+
+      var years = Object.keys(yearMap).sort();
+      var avgVals = years.map(function(y) {
+        return Math.round((yearMap[y].sum / yearMap[y].count) * 100) / 100;
+      });
+      var barColors = avgVals.map(function(v) { return v >= 100 ? '#10b981' : '#38bdf8'; });
+
+      var ctx = document.getElementById('yearTrendChart').getContext('2d');
+      if (yearTrendChart) yearTrendChart.destroy();
+
+      yearTrendChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: years,
+          datasets: [{
+            label: 'Rata-rata Progres (%)',
+            data: avgVals,
+            backgroundColor: barColors,
+            borderRadius: 8,
+            barPercentage: 0.65
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 48 } },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 105,
+              ticks: {
+                stepSize: 20,
+                callback: function(v) { return v <= 100 ? v + '%' : ''; },
+                font: { size: 11, weight: '600' },
+                color: '#5b7380'
+              },
+              grid: { color: '#e6f2ed' }
+            },
+            y: {
+              ticks: { font: { size: 12, weight: '800' }, color: '#0f3542' },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              anchor: 'end',
+              align: 'end',
+              offset: 4,
+              color: '#0f3542',
+              font: { size: 11, weight: '800' },
+              formatter: function(v) { return v % 1 === 0 ? v + '%' : v.toFixed(2) + '%'; }
+            }
+          }
+        }
+      });
+    }
+
+    function renderStatusPieChart() {
+      var completed = 0, inProgress = 0, blocked = 0, notStarted = 0;
+      FILTERED_ITEMS.forEach(function(it) {
+        if (it.status === 'Completed') completed++;
+        else if (it.status === 'In Progress') inProgress++;
+        else if (it.status === 'Blocked') blocked++;
+        else notStarted++;
+      });
+
+      var total = FILTERED_ITEMS.length;
+      var labels = [], dataVals = [], colors = [];
+      if (completed > 0) { labels.push('Completed'); dataVals.push(completed); colors.push('#10b981'); }
+      if (inProgress > 0) { labels.push('In Progress'); dataVals.push(inProgress); colors.push('#0ea5e9'); }
+      if (blocked > 0) { labels.push('Blocked'); dataVals.push(blocked); colors.push('#f43f5e'); }
+      if (notStarted > 0) { labels.push('Not Started'); dataVals.push(notStarted); colors.push('#94a3b8'); }
+
+      if (dataVals.length === 0) {
+        labels = ['Kosong']; dataVals = [1]; colors = ['#e2e8f0'];
+      }
+
+      var ctx = document.getElementById('statusPieChart').getContext('2d');
+      if (statusPieChart) statusPieChart.destroy();
+
+      statusPieChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: dataVals,
+            backgroundColor: colors,
+            borderColor: '#ffffff',
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          layout: { padding: { top: 18, bottom: 18, left: 36, right: 36 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              display: total > 0,
+              anchor: 'end',
+              align: 'end',
+              offset: 3,
+              color: function(c) { return colors[c.dataIndex] || '#0f3542'; },
+              font: { size: 11, weight: '800' },
+              formatter: function(val, c) {
+                var p = total > 0 ? ((val / total) * 100).toFixed(1) : '0';
+                return c.chart.data.labels[c.dataIndex] + '\n' + p + '%';
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCharterChart() {
+      var ada = 0, belum = 0, tidakWajib = 0;
+      FILTERED_ITEMS.forEach(function(it) {
+        if (it.charterStatus === 'Ada') ada++;
+        else if (it.charterStatus === 'Belum') belum++;
+        else tidakWajib++;
+      });
+
+      var wajibTotal = ada + belum;
+      document.getElementById('charterWajibBadge').textContent = 'Wajib Charter: ' + wajibTotal;
+      document.getElementById('charterBelumCount').textContent = belum;
+
+      var calloutBox = document.getElementById('charterCalloutBox');
+      var calloutTxt = document.getElementById('charterCalloutText');
+      if (belum > 0) {
+        calloutBox.classList.remove('ok');
+        calloutTxt.textContent = 'proyek masih belum memiliki Project Charter';
+      } else {
+        calloutBox.classList.add('ok');
+        calloutTxt.textContent = 'Seluruh proyek wajib sudah memiliki Project Charter';
+      }
+
+      var ctx = document.getElementById('charterBarChart').getContext('2d');
+      if (charterBarChart) charterBarChart.destroy();
+
+      charterBarChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Ada', 'Belum', 'Tidak Wajib'],
+          datasets: [{
+            data: [ada, belum, tidakWajib],
+            backgroundColor: ['#10b981', '#fb7185', '#94a3b8'],
+            borderRadius: 8,
+            barPercentage: 0.62
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 28 } },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { stepSize: 1, font: { size: 11, weight: '600' }, color: '#5b7380' },
+              grid: { color: '#e6f2ed' }
+            },
+            y: {
+              ticks: { font: { size: 11.5, weight: '800' }, color: '#0f3542' },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              anchor: 'end',
+              align: 'end',
+              offset: 4,
+              color: '#0f3542',
+              font: { size: 11.5, weight: '800' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderPhaseAndRisk() {
+      var initC = 0, execC = 0, closeC = 0;
+      var highR = 0, medLowR = 0;
+
+      FILTERED_ITEMS.forEach(function(it) {
+        var ph = (it.currentPhase || '').toLowerCase();
+        if (ph.indexOf('init') > -1) initC++;
+        else if (ph.indexOf('exec') > -1) execC++;
+        else closeC++;
+
+        if (it.riskLevel === 'High' || it.riskLevel === 'Critical') highR++;
+        else medLowR++;
+      });
+
+      document.getElementById('phaseInitCount').textContent = initC;
+      document.getElementById('phaseExecCount').textContent = execC;
+      document.getElementById('phaseCloseCount').textContent = closeC;
+      document.getElementById('riskHighCount').textContent = highR;
+      document.getElementById('riskMedLowCount').textContent = medLowR;
+    }
+
+    function updateQuickTabCounts() {
+      var allC = FILTERED_ITEMS.length;
+      var ongC = 0, cmpC = 0, blkC = 0;
+      FILTERED_ITEMS.forEach(function(it) {
+        if (it.status === 'Completed') cmpC++;
+        else if (it.status === 'Blocked') blkC++;
+        else ongC++;
+      });
+
+      var labels = {
+        ALL: 'Semua (' + allC + ')',
+        ONGOING: 'Sedang Berjalan (' + ongC + ')',
+        COMPLETED: 'Selesai (' + cmpC + ')',
+        BLOCKED: 'Terkendala (' + blkC + ')'
+      };
+
+      document.querySelectorAll('#quickTabPills .tab-pill').forEach(function(btn) {
+        var k = btn.getAttribute('data-tab');
+        if (labels[k]) btn.textContent = labels[k];
+      });
+    }
+
+    function setQuickTab(tabKey, btnEl) {
+      CURRENT_QUICK_TAB = tabKey;
+      document.querySelectorAll('#quickTabPills .tab-pill').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      btnEl.classList.add('active');
+      renderDirectory();
+    }
+
+    function switchDirectoryView(mode) {
+      CURRENT_VIEW_MODE = mode;
+      document.getElementById('btnViewCard').classList.toggle('active', mode === 'card');
+      document.getElementById('btnViewTable').classList.toggle('active', mode === 'table');
+      document.getElementById('cardsGridContainer').style.display = mode === 'card' ? 'grid' : 'none';
+      document.getElementById('tableContainer').style.display = mode === 'table' ? 'block' : 'none';
+    }
+
+    function renderDirectory() {
+      var q = (document.getElementById('searchDirectory').value || '').toLowerCase().trim();
+
+      var list = FILTERED_ITEMS.filter(function(it) {
+        if (CURRENT_QUICK_TAB === 'ONGOING' && it.status !== 'In Progress' && it.status !== 'Not Started') return false;
+        if (CURRENT_QUICK_TAB === 'COMPLETED' && it.status !== 'Completed') return false;
+        if (CURRENT_QUICK_TAB === 'BLOCKED' && it.status !== 'Blocked') return false;
+
+        if (!q) return true;
+        return it.namaInovasi.toLowerCase().indexOf(q) > -1 ||
+               it.namaKelompok.toLowerCase().indexOf(q) > -1 ||
+               it.namaTim.toLowerCase().indexOf(q) > -1 ||
+               it.kanwil.toLowerCase().indexOf(q) > -1 ||
+               it.pic.toLowerCase().indexOf(q) > -1 ||
+               it.tahun.toLowerCase().indexOf(q) > -1;
+      });
+
+      document.getElementById('dirTotalBadge').textContent = list.length + ' Inovasi Ditampilkan';
+
+      // 1. Render Card Grid
+      var gridEl = document.getElementById('cardsGridContainer');
+      if (list.length === 0) {
+        gridEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:34px;color:#5b7380;font-weight:700;">Tidak ada proyek inovasi yang sesuai kriteria pencarian.</div>';
+      } else {
+        gridEl.innerHTML = list.map(function(it) {
+          var cardMod = 'is-progress';
+          var stClass = 'st-inprogress';
+          var fillCol = '#0ea5e9';
+          if (it.status === 'Completed') { cardMod = ''; stClass = 'st-completed'; fillCol = '#10b981'; }
+          else if (it.status === 'Blocked') { cardMod = 'is-blocked'; stClass = 'st-blocked'; fillCol = '#f43f5e'; }
+          else if (it.status === 'Not Started') { cardMod = 'is-notstarted'; stClass = 'st-notstarted'; fillCol = '#94a3b8'; }
+
+          var noteHtml = '';
+          if (it.keterangan) {
+            noteHtml = '<div class="ic-note"><strong>Catatan:</strong> ' + escapeHtml(it.keterangan) + '</div>';
+          } else if (it.status === 'Completed') {
+            noteHtml = '<div class="ic-note ok-note">✓ Implementasi selesai penuh (Due: ' + escapeHtml(it.dueDate) + ')</div>';
+          } else {
+            noteHtml = '<div class="ic-note"><strong>Next Action:</strong> ' + escapeHtml(it.nextAction || '-') + '</div>';
+          }
+
+          return '<div class="inno-card ' + cardMod + '" onclick="openDetailModal(\'' + escapeAttr(it.no) + '\')">' +
+            '<div>' +
+              '<div class="ic-top">' +
+                '<span class="juara-tag">🏆 Juara ' + escapeHtml(it.juara) + ' • ' + escapeHtml(it.tahun) + '</span>' +
+                '<span class="badge-pill ' + stClass + '">' + escapeHtml(it.status) + '</span>' +
+              '</div>' +
+              '<div style="margin-top:9px;">' +
+                '<div class="ic-title">' + escapeHtml(it.namaInovasi) + '</div>' +
+                '<div class="ic-group">Tim ' + escapeHtml(it.namaKelompok) + '</div>' +
+                '<div class="ic-team">' + escapeHtml(it.namaTim) + '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div style="display:flex;flex-direction:column;gap:9px;">' +
+              '<div class="ic-meta-chips">' +
+                '<span class="meta-chip">📍 ' + escapeHtml(it.kanwil) + '</span>' +
+                '<span class="meta-chip">👤 PIC: ' + escapeHtml(it.pic) + '</span>' +
+                '<span class="meta-chip">⚙️ ' + escapeHtml(it.currentPhase) + '</span>' +
+              '</div>' +
+
+              '<div class="ic-prog-box">' +
+                '<div class="ic-prog-row">' +
+                  '<span style="color:#4b6673;">Overall Progres</span>' +
+                  '<span style="color:' + fillCol + ';">' + it.progresPct.toFixed(0) + '%</span>' +
+                '</div>' +
+                '<div class="ic-prog-track"><div class="ic-prog-fill" style="width:' + Math.min(100, it.progresPct) + '%; background:' + fillCol + ';"></div></div>' +
+              '</div>' +
+
+              noteHtml +
+
+              '<div class="ic-docs">' +
+                renderDocBtn(it.linkCharter, 'Charter', it.charterRaw, false) +
+                renderDocBtn(it.materiInsanova, 'Materi', '', true) +
+                renderDocBtn(it.linkDashboard, 'Dashboard', '', false) +
+              '</div>' +
+                '<span style="font-size:11px;font-weight:800;color:#0d9488;">Detail →</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      // 2. Render Table View
+      var tbody = document.getElementById('tbodyDirectory');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:#5b7380;font-weight:700;">Tidak ada data sesuai filter.</td></tr>';
+      } else {
+        tbody.innerHTML = list.map(function(it) {
+          var stClass = it.status === 'Completed' ? 'st-completed' : (it.status === 'Blocked' ? 'st-blocked' : (it.status === 'In Progress' ? 'st-inprogress' : 'st-notstarted'));
+          return '<tr onclick="openDetailModal(\'' + escapeAttr(it.no) + '\')">' +
+            '<td style="font-weight:800;color:#0f3542;">' + escapeHtml(it.no) + '</td>' +
+            '<td style="min-width:190px;"><div style="font-weight:800;color:#0f3542;">' + escapeHtml(it.namaInovasi) + '</div><div style="font-size:11px;color:#0d9488;font-weight:700;">' + escapeHtml(it.namaKelompok) + '</div></td>' +
+            '<td style="white-space:nowrap;font-weight:700;">' + escapeHtml(it.tahun) + ' (J' + escapeHtml(it.juara) + ')</td>' +
+            '<td>' + escapeHtml(it.kanwil) + '</td>' +
+            '<td><span class="badge-pill ' + stClass + '">' + escapeHtml(it.status) + '</span></td>' +
+            '<td style="font-weight:800;">' + it.progresPct.toFixed(0) + '%</td>' +
+            '<td>' + escapeHtml(it.currentPhase) + '</td>' +
+            '<td>' + renderDocBtn(it.linkCharter, 'doc', it.charterRaw, false) + '</td>' +
+            '<td>' + renderDocBtn(it.materiInsanova, 'doc', '', true) + '</td>' +
+            '<td>' + renderDocBtn(it.linkDashboard, 'buka', '', false) + '</td>' +
+            '<td style="font-weight:700;color:#0369a1;">' + escapeHtml(it.pic) + '</td>' +
+            '<td style="white-space:nowrap;font-size:11.5px;">' + escapeHtml(it.dueDate) + '</td>' +
+            '<td style="font-size:11.5px;min-width:150px;">' + escapeHtml(it.keterangan || it.nextAction || '-') + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+    }
+
+    function renderDocBtn(urlVal, labelText, fallbackText, isMateri) {
+      if (urlVal && urlVal.indexOf('http') === 0) {
+        return '<a href="' + escapeAttr(urlVal) + '" target="_blank" rel="noopener noreferrer" class="doc-link-btn ' + (isMateri ? 'materi' : '') + '" onclick="event.stopPropagation()">' + escapeHtml(labelText) + ' ↗</a>';
+      }
+      if (urlVal && urlVal !== '-') {
+        return '<span class="doc-tag-muted">' + escapeHtml(urlVal) + '</span>';
+      }
+      if (fallbackText && fallbackText !== '-') {
+        return '<span class="doc-tag-muted">' + escapeHtml(fallbackText) + '</span>';
+      }
+      return '';
+    }
+
+    function openDetailModal(itemNo) {
+      var item = null;
+      for (var i = 0; i < ALL_ITEMS.length; i++) {
+        if (ALL_ITEMS[i].no === itemNo) { item = ALL_ITEMS[i]; break; }
+      }
+      if (!item) return;
+
+      document.getElementById('modalTitle').textContent = item.namaInovasi + ' (' + item.tahun + ' • Juara ' + item.juara + ')';
+      document.getElementById('modalBody').innerHTML =
+        '<div class="modal-field"><div class="modal-lbl">Nama Kelompok</div><div class="modal-val">' + escapeHtml(item.namaKelompok) + '</div></div>' +
+        '<div class="modal-field"><div class="modal-lbl">Kanwil / PIC</div><div class="modal-val">' + escapeHtml(item.kanwil + ' • ' + item.pic) + '</div></div>' +
+        '<div class="modal-field full"><div class="modal-lbl">Anggota Tim Inovator</div><div class="modal-val">' + escapeHtml(item.namaTim) + '</div></div>' +
+        '<div class="modal-field"><div class="modal-lbl">Status &amp; Progres</div><div class="modal-val">' + escapeHtml(item.status + ' (' + item.progresPct + '%)') + '</div></div>' +
+        '<div class="modal-field"><div class="modal-lbl">Current Phase &amp; Risk</div><div class="modal-val">' + escapeHtml(item.currentPhase + ' • Risk: ' + item.riskLevel) + '</div></div>' +
+        '<div class="modal-field"><div class="modal-lbl">Project Charter</div><div class="modal-val">' + escapeHtml(item.charterStatus) + ' ' + renderDocBtn(item.linkCharter, 'Buka Charter', '', false) + '</div></div>' +
+        '<div class="modal-field"><div class="modal-lbl">Materi INSANOVA</div><div class="modal-val">' + (renderDocBtn(item.materiInsanova, 'Buka Materi', '', true) || 'Belum tersedia') + '</div></div>' +
+        (item.linkDashboard ? '<div class="modal-field full"><div class="modal-lbl">Dashboard Tracking Proyek</div><div class="modal-val">' + renderDocBtn(item.linkDashboard, 'Buka Dashboard Proyek', '', false) + '</div></div>' : '') +
+        '<div class="modal-field full"><div class="modal-lbl">Keterangan &amp; Next Action</div><div class="modal-val">' + escapeHtml((item.keterangan || '-') + ' | Next: ' + (item.nextAction || '-')) + '</div></div>';
+
+      document.getElementById('detailModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').style.display = 'none';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

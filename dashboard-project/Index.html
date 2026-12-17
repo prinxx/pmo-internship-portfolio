@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoring Proyek Proyek Internal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0d2b52;
+      --navy-header: #123763;
+      --royal: #1967d2;
+      --royal-hover: #1353ad;
+      --royal-soft: #e0f2fe;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-border: #fcd34d;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --red-border: #fca5a5;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background-color: #eef9f2;
+      color: var(--text);
+      font-size: 13px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ==================== FLOWING WAVE BACKGROUND ==================== */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(125deg, #e7f9ed 0%, #f1fbf6 35%, #e6f6fe 72%, #d9f1fd 100%);
+    }
+
+    .bg-canvas svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==================== TOP HEADER (SOLID, TIDAK TEMBUS SAAT SCROLL) ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 12px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, #eaf8e6 0%, #f3fbf2 52%, #e6f5fc 100%);
+      border-bottom: 1px solid #cbd5e1;
+      box-shadow: 0 2px 10px rgba(13, 43, 82, 0.05);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .brand-logo-img {
+      display: block;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .logo-bpjs-img {
+      height: 42px;
+      width: auto;
+    }
+
+    .logo-insanova-img {
+      height: 46px;
+      width: auto;
+    }
+
+    .header-divider {
+      width: 2px;
+      height: 36px;
+      background: #0d2b52;
+      border-radius: 2px;
+    }
+
+    .header-title h1 {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0d2b52;
+      letter-spacing: 0.25px;
+      line-height: 1.15;
+    }
+
+    .header-title p {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e3a5f;
+      margin-top: 2px;
+    }
+
+    .header-update {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #0d2b52;
+    }
+
+    .header-update svg {
+      color: #123763;
+      flex-shrink: 0;
+    }
+
+    .header-update .u-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #1e3a5f;
+    }
+
+    .header-update .u-time {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0d2b52;
+    }
+
+    /* ==================== MAIN WORKSPACE ==================== */
+    .workspace {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex: 1;
+    }
+
+    /* Dark Navy Sidebar */
+    .sidebar {
+      width: 215px;
+      background: #0d2b52;
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      box-shadow: 2px 0 14px rgba(13, 43, 82, 0.14);
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 15px;
+      border-radius: 10px;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background: #1967d2;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(25, 103, 210, 0.4);
+    }
+
+    /* Kotak Panduan di Sidebar Biru Tua */
+    .sidebar-guide {
+      margin: 14px 0 0 0;
+      padding: 13px 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      border-radius: 12px;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      line-height: 1.48;
+    }
+
+    .sidebar-guide-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      color: #ffffff;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sidebar-guide-title .guide-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .sidebar-guide-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sidebar-guide-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: #cbd5e1;
+    }
+
+    .sidebar-guide-list .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(37, 99, 235, 0.35);
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      color: #93c5fd;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-guide-list strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Content Area */
+    .main-content {
+      flex: 1;
+      padding: 20px 26px 48px 26px;
+      overflow-x: auto;
+    }
+
+    .content-container {
+      max-width: 1420px;
+      margin: 0 auto;
+    }
+
+    /* Diagnostic Banner */
+    .diag-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 11px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* ==================== CARDS ==================== */
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 22px rgba(13, 43, 82, 0.06);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title svg {
+      color: #1967d2;
+    }
+
+    .card-title h2 {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0d2b52;
+    }
+
+    /* ==================== FORM LAYOUT ==================== */
+    .form-grid-top {
+      display: grid;
+      grid-template-columns: 1.2fr 1.45fr 1fr 0.85fr 0.85fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .form-grid-bottom {
+      display: grid;
+      grid-template-columns: 1.45fr 1.25fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1180px) {
+      .form-grid-top, .form-grid-bottom {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .field label .req {
+      color: #ef4444;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap .ico-left {
+      position: absolute;
+      left: 12px;
+      color: #1967d2;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .input-wrap.ico-top .ico-left {
+      top: 12px;
+    }
+
+    select, input[type="date"], input[type="number"], input[type="text"], textarea {
+      width: 100%;
+      padding: 9.5px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #0f172a;
+      background: #ffffff;
+      transition: all 0.15s ease;
+    }
+
+    .with-ico select,
+    .with-ico input[type="date"],
+    .with-ico input[type="text"],
+    .with-ico textarea {
+      padding-left: 36px;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: #1967d2;
+      box-shadow: 0 0 0 3px rgba(25, 103, 210, 0.14);
+    }
+
+    select:disabled {
+      background: #f8fafc;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    /* Locked Target Input (Tidak Bisa Diisi Manual) */
+    .locked-input {
+      background: #f1f5f9 !important;
+      color: #0d2b52 !important;
+      font-weight: 800 !important;
+      cursor: not-allowed !important;
+      user-select: none;
+    }
+
+    .locked-input:focus {
+      border-color: #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+      line-height: 1.45;
+    }
+
+    /* Addon % */
+    .pct-group {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .pct-group input {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      border-right: none;
+    }
+
+    .pct-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-top-right-radius: 10px;
+      border-bottom-right-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .pct-box.locked-addon {
+      background: #e2e8f0;
+      color: #0d2b52;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    .hint.ok { color: #15803d; font-weight: 700; }
+    .hint.warn { color: #b45309; font-weight: 700; }
+
+    .date-ok {
+      border-color: #22c55e !important;
+      background: #f0fdf4 !important;
+    }
+
+    .date-out {
+      border-color: #f59e0b !important;
+      background: #fffbeb !important;
+    }
+
+    /* Evidence Upload Box */
+    .evidence-drop {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      transition: all 0.15s ease;
+    }
+
+    .evidence-drop:hover {
+      border-color: #1967d2;
+      background: #f0f7ff;
+    }
+
+    .evidence-drop input[type="file"] {
+      width: 100%;
+      font-size: 11.5px;
+      color: #334155;
+    }
+
+    .evidence-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 5px;
+    }
+
+    /* Status Pill Box */
+    .status-display {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748b;
+      transition: all 0.2s ease;
+    }
+
+    .status-display.st-ahead {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .status-display.st-ontrack {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #15803d;
+    }
+
+    .status-display.st-atrisk {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #b45309;
+    }
+
+    .status-display.st-delayed {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #dc2626;
+    }
+
+    /* Form Action Buttons */
+    .form-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9.5px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reset {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #1e3a5f;
+    }
+
+    .btn-reset:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-save {
+      background: #1456a8;
+      border: 1px solid #1456a8;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(20, 86, 168, 0.28);
+    }
+
+    .btn-save:hover {
+      background: #0f4487;
+    }
+
+    .btn-save:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* ==================== REKAP TABLE ==================== */
+    .search-box {
+      position: relative;
+      width: 255px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+    }
+
+    .search-box input {
+      padding-left: 34px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: #f8fafc;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    thead th {
+      background: #123763;
+      color: #ffffff;
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+      color: #1e293b;
+      background: #ffffff;
+    }
+
+    tbody tr:hover td {
+      background: #f8fafc;
+    }
+
+    .fase-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1456a8;
+      background: #e0f2fe;
+      padding: 2px 9px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .akt-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .st-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .st-pill.ahead { background: #dbeafe; color: #1d4ed8; }
+    .st-pill.ontrack { background: #dcfce7; color: #15803d; }
+    .st-pill.atrisk { background: #fef3c7; color: #b45309; }
+    .st-pill.delayed { background: #fee2e2; color: #dc2626; }
+
+    .ev-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1456a8;
+      border-radius: 7px;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .ev-link:hover {
+      background: #dbeafe;
+    }
+
+    /* ==================== POPUP NOTIFIKASI POJOK KANAN BAWAH ==================== */
+    .bottom-dock {
+      position: fixed;
+      bottom: 16px;
+      right: 24px;
+      z-index: 60;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      .bottom-dock {
+        left: 16px;
+        right: 16px;
+      }
+    }
+
+    .popup-toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      border-radius: 13px;
+      padding: 12px 16px;
+      min-width: 320px;
+      max-width: 440px;
+      box-shadow: 0 10px 28px rgba(13, 43, 82, 0.16);
+      opacity: 0;
+      transform: translateY(18px);
+      transition: all 0.25s ease;
+      visibility: hidden;
+    }
+
+    .popup-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+    }
+
+    .popup-toast.type-success { background: #dcfce7; border-color: #86efac; }
+    .popup-toast.type-info    { background: #e0f2fe; border-color: #7dd3fc; }
+    .popup-toast.type-warn    { background: #fef3c7; border-color: #fcd34d; }
+    .popup-toast.type-error   { background: #fee2e2; border-color: #fca5a5; }
+
+    .popup-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      font-weight: 800;
+    }
+
+    .type-success .popup-ico { background: #16a34a; }
+    .type-info .popup-ico    { background: #0284c7; }
+    .type-warn .popup-ico    { background: #d97706; }
+    .type-error .popup-ico   { background: #dc2626; }
+
+    .popup-text {
+      flex: 1;
+    }
+
+    .popup-text strong {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .popup-text span {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #334155;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .popup-close {
+      background: transparent;
+      border: none;
+      color: #475569;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      line-height: 1;
+    }
+
+    .popup-close:hover {
+      color: #0f172a;
+    }
+
+    /* =================== PAGINATION TABEL REKAP =================== */
+    .table-pagination { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 12.5px; color: #475569; }
+    .page-size-wrap { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .page-size-wrap select { width: auto; padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700; color: #0d2b52; background: #f8fafc; }
+    .page-nav-wrap { display: flex; align-items: center; gap: 6px; }
+    .page-btn { padding: 6px 12px; border: 1px solid #cbd5e1; background: #ffffff; color: #0d2b52; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
+    .page-btn:hover:not(:disabled) { background: #eff6ff; border-color: #1967d2; color: #1967d2; }
+    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .page-indicator { padding: 0 8px; font-weight: 700; color: #0f172a; }
+  </style>
+</head>
+<body>
+
+  <!-- FLOWING BPJS/INSANOVA WAVE BACKGROUND -->
+  <div class="bg-canvas">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ribbonLime" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#a3e635" stop-opacity="0.38"/>
+          <stop offset="50%" stop-color="#4ade80" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.32"/>
+        </linearGradient>
+        <linearGradient id="ribbonCyan" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.45"/>
+          <stop offset="60%" stop-color="#86efac" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#bef264" stop-opacity="0.3"/>
+        </linearGradient>
+        <linearGradient id="navySwoosh" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0d3b66" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.55"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#ribbonLime)" d="M0,0 L1440,0 L1440,260 C1180,140 820,330 460,210 C220,130 90,190 0,240 Z"/>
+      <path fill="url(#ribbonCyan)" d="M0,460 C340,340 720,560 1120,380 C1280,310 1380,320 1440,340 L1440,900 L0,900 Z"/>
+      <path fill="url(#navySwoosh)" d="M0,560 C180,610 290,740 340,900 L0,900 Z"/>
+      <path fill="#84cc16" fill-opacity="0.24" d="M240,900 C480,720 880,680 1440,790 L1440,900 Z"/>
+    </svg>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand-cluster">
+      <img id="imgBpjs" class="brand-logo-img logo-bpjs-img" alt="Nama Instansi" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/>" />
+      <img id="imgInsanova" class="brand-logo-img logo-insanova-img" alt="INSANOVA" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/>" />
+
+      <div class="header-divider"></div>
+
+      <div class="header-title">
+        <h1>MONITORING PROYEK PROYEK INTERNAL</h1>
+        <p>Input Aktual Progres Proyek</p>
+      </div>
+    </div>
+
+    <!-- Last Update -->
+    <div class="header-update">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+        <rect x="7" y="14" width="3" height="3" fill="currentColor"></rect>
+      </svg>
+      <div>
+        <div class="u-label">Tanggal Update Terakhir</div>
+        <div class="u-time" id="lastUpdated">-</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <!-- DARK NAVY SIDEBAR -->
+    <aside class="sidebar">
+      <button type="button" class="nav-btn" id="btnNavDashboard" onclick="goToDashboard()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+        Dashboard
+      </button>
+      <button type="button" class="nav-btn active">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+        Input Progres
+      </button>
+      <button type="button" class="nav-btn" onclick="document.getElementById('rekapCard').scrollIntoView({behavior:'smooth'})">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        Laporan
+      </button>
+
+      <!-- PANDUAN INPUT PROGRES DI SIDEBAR -->
+      <div class="sidebar-guide">
+        <div class="sidebar-guide-title">
+          <span class="guide-icon">i</span>
+          <span>Panduan Input Progres</span>
+        </div>
+        <ol class="sidebar-guide-list">
+          <li>
+            <span class="step-num">1</span>
+            <span>Pilih <strong>Fase &amp; Sub-Task</strong>.</span>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <span>Pilih <strong>Tanggal</strong> (target % terhitung otomatis &amp; bulat).</span>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <span>Isi <strong>Aktual % (0–100)</strong> &amp; unggah <strong>Evidence</strong> (maks. 25 MB).</span>
+          </li>
+          <li>
+            <span class="step-num">4</span>
+            <span>Klik <strong>Simpan Data</strong>.</span>
+          </li>
+        </ol>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <div class="content-container">
+        <div id="diagBanner" class="diag-banner"></div>
+
+        <!-- CARD 1: FORM INPUT -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                <line x1="9" y1="12" x2="15" y2="12"></line>
+                <line x1="9" y1="16" x2="13" y2="16"></line>
+              </svg>
+              <h2>Form Input Aktual Progres</h2>
+            </div>
+          </div>
+
+          <form id="progresForm" onsubmit="handleSimpan(event)">
+            <!-- BARIS 1 -->
+            <div class="form-grid-top">
+              <!-- Pilih Fase -->
+              <div class="field">
+                <label>Pilih Fase <span class="req">*</span></label>
+                <div class="input-wrap with-ico">
+                  <span class="ico-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                      <polyline points="2 17 12 22 22 17"></polyline>
+                      <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                  </span>
+                  <select id="selectFase" required onchange="onFaseChange()">
+                    <option value="">Memuat daftar fase...</option>
+                  </select>
+                </div>
+                <div class="hint" id="hintFase">Rentang fase tampil di sini</div>
+              </div>
+
+              <!-- Fase / Aktivitas (Sub-Task) -->
+              <div class="field">
+                <label>Fase / Aktivitas (Sub-Task) <span class="req">*</span></label>
+                <div class="input-wrap with-ico">
+                  <span class="ico-left" style="color:#475569;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <line x1="8" y1="6" x2="21" y2="6"></line>
+                      <line x1="8" y1="12" x2="21" y2="12"></line>
+                      <line x1="8" y1="18" x2="21" y2="18"></line>
+                      <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                      <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                      <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                    </svg>
+                  </span>
+                  <select id="selectAktivitas" required disabled onchange="onAktivitasChange()">
+                    <option value="">-- Pilih Fase Dahulu --</option>
+                  </select>
+                </div>
+                <div class="hint" id="hintAktivitas">Jadwal sub-task tampil di sini</div>
+              </div>
+
+              <!-- Pilih Tanggal -->
+              <div class="field">
+                <label>Pilih Tanggal <span class="req">*</span></label>
+                <div class="input-wrap with-ico">
+                  <span class="ico-left" style="color:#1967d2;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                  </span>
+                  <input type="date" id="inputTanggal" required onchange="onTanggalChange(true)" />
+                </div>
+                <div class="hint" id="hintTanggal">Warna berubah sesuai rentang jadwal</div>
+              </div>
+
+              <!-- Target Progres (%) - TERKUNCI OTOMATIS & BULAT -->
+              <div class="field">
+                <label>Target Progres (%) <span class="req">*</span></label>
+                <div class="pct-group">
+                  <input type="text" id="inputTarget" class="locked-input" readonly tabindex="-1" placeholder="Otomatis" title="Terhitung otomatis dari jadwal & tidak dapat diubah manual" />
+                  <span class="pct-box locked-addon">%</span>
+                </div>
+                <div class="hint">Otomatis &amp; terkunci dari jadwal</div>
+              </div>
+
+              <!-- Aktual Progres (%) - PAKEM HANYA 0-100 BILANGAN BULAT -->
+              <div class="field">
+                <label>Aktual Progres (%) <span class="req">*</span></label>
+                <div class="pct-group">
+                  <input
+                    type="text"
+                    id="inputAktual"
+                    inputmode="numeric"
+                    maxlength="3"
+                    placeholder="0 - 100"
+                    onkeydown="return filterAktualKey(event)"
+                    oninput="onAktualInput()"
+                    required
+                  />
+                  <span class="pct-box">%</span>
+                </div>
+                <div class="hint">Hanya bilangan bulat 0–100</div>
+              </div>
+            </div>
+
+            <!-- BARIS 2 -->
+            <div class="form-grid-bottom">
+              <!-- Catatan Progres -->
+              <div class="field">
+                <label>Catatan Progres</label>
+                <div class="input-wrap with-ico ico-top">
+                  <span class="ico-left" style="color:#1967d2;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                      <line x1="16" y1="13" x2="8" y2="13"></line>
+                      <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                  </span>
+                  <textarea id="inputCatatan" placeholder="Isikan keterangan jika ada..."></textarea>
+                </div>
+              </div>
+
+              <!-- Upload Dokumen Evidence -->
+              <div class="field">
+                <label>Upload Dokumen Evidence</label>
+                <div class="evidence-drop">
+                  <input type="file" id="inputFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onchange="onFileSelected()" />
+                  <div class="evidence-meta" id="evidenceMetaText">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <span>PDF, Word, Excel, atau Gambar (Maks. 25 MB)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Status Progres -->
+              <div class="field">
+                <label>Status Progres <span class="req">*</span></label>
+                <div class="status-display" id="statusBox">
+                  <span id="statusIcon">●</span>
+                  <span id="statusText">Otomatis dari Target &amp; Aktual</span>
+                </div>
+                <input type="hidden" id="inputStatus" />
+                <div class="hint">Ahead / On Track / At Risk / Delayed</div>
+              </div>
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="form-footer">
+              <button type="button" class="btn btn-reset" onclick="resetForm()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                Reset
+              </button>
+
+              <button type="submit" class="btn btn-save" id="btnSimpan">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                Simpan Data
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- CARD 2: REKAP INPUT PROGRES -->
+        <section class="card" id="rekapCard">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              <h2>Rekap Input Progres</h2>
+            </div>
+
+            <div class="search-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="searchBox" placeholder="Cari fase / aktivitas..." oninput="onSearchRekap()" />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:48px;">No.</th>
+                  <th style="min-width:265px;">Fase / Aktivitas</th>
+                  <th>Tanggal</th>
+                  <th>Target (%)</th>
+                  <th>Aktual (%)</th>
+                  <th>Status</th>
+                  <th>Catatan</th>
+                  <th>Evidence</th>
+                  <th style="min-width:205px;">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="rekapBody">
+                <tr>
+                  <td colspan="9" style="text-align:center; padding:22px; color:#64748b;">Memuat data rekap progres...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-pagination" id="tablePagination">
+            <div class="page-size-wrap">
+              <span>Tampilkan</span>
+              <select id="pageSizeSelect" onchange="changePageSize()">
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+              <span id="pageInfoText">data (Menampilkan 0–0 dari 0)</span>
+            </div>
+            <div class="page-nav-wrap">
+              <button type="button" class="page-btn" id="btnFirstPage" onclick="goToPage(1)">« Awal</button>
+              <button type="button" class="page-btn" id="btnPrevPage" onclick="goToPage(CURRENT_PAGE - 1)">‹ Sebelumnya</button>
+              <span class="page-indicator" id="pageIndicator">Hal. 1 / 1</span>
+              <button type="button" class="page-btn" id="btnNextPage" onclick="goToPage(CURRENT_PAGE + 1)">Berikutnya ›</button>
+              <button type="button" class="page-btn" id="btnLastPage" onclick="goToPage(TOTAL_PAGES)">Akhir »</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- POPUP NOTIFIKASI POJOK KANAN BAWAH -->
+  <div class="bottom-dock">
+    <div class="popup-toast type-success" id="popupToast">
+      <div class="popup-ico" id="popupIco">✓</div>
+      <div class="popup-text">
+        <strong id="popupTitle">Data berhasil disimpan!</strong>
+        <span id="popupDesc">Terakhir diperbarui: -</span>
+      </div>
+      <button type="button" class="popup-close" onclick="closePopup()" title="Tutup">×</button>
+    </div>
+  </div>
+
+  <script>
+    let MASTER_FASES = [];
+    let REKAP_DATA = [];
+    let SELECTED_AKT = null;
+    let POPUP_TIMER = null;
+    let LAST_VALID_AKTUAL = '';
+
+    let CURRENT_PAGE = 1;
+    let PAGE_SIZE = 10;
+    let TOTAL_PAGES = 1;
+
+    const SAVE_BTN_HTML = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+        <polyline points="7 3 7 8 15 8"></polyline>
+      </svg>
+      Simpan Data
+    `;
+
+    function getLocalTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    window.onload = function() {
+      document.getElementById('inputTanggal').value = getLocalTodayISO();
+      updateHeaderClock();
+      loadBrandLogos();
+      loadInitialData();
+      loadRekapData();
+    };
+
+    /* Hapus latar putih/abu-abu kotak-kotak dan potong otomatis ruang kosong di pinggir logo */
+    function siapkanLogoBersihDanCrop(dataUrl, callback) {
+      const img = new Image();
+      img.onload = function() {
+        try {
+          const w = img.width;
+          const h = img.height;
+          if (!w || !h) {
+            callback(dataUrl);
+            return;
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+
+          // Cek apakah gambar sudah punya kanal transparan asli
+          const corners = [
+            0,
+            ((w - 1) * 4),
+            ((h - 1) * w * 4),
+            (((h - 1) * w + (w - 1)) * 4)
+          ];
+          const sudahTransparan = corners.some(idx => d[idx + 3] < 245);
+
+          // Jika gambar masih solid (seperti JPG dengan kotak-kotak latar), bersihkan semua piksel netral putih/abu terang
+          if (!sudahTransparan) {
+            for (let i = 0; i < d.length; i += 4) {
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+              const maxC = Math.max(r, g, b);
+              const minC = Math.min(r, g, b);
+              if (minC > 190 && (maxC - minC) < 22) {
+                d[i + 3] = 0;
+              }
+            }
+            ctx.putImageData(imgData, 0, 0);
+          }
+
+          // Cari batas terluar piksel logo yang terlihat (auto-crop ruang kosong)
+          let minX = w, minY = h, maxX = -1, maxY = -1;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const alpha = d[(y * w + x) * 4 + 3];
+              if (alpha > 25) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+
+          if (maxX >= minX && maxY >= minY) {
+            const cropW = maxX - minX + 1;
+            const cropH = maxY - minY + 1;
+            const cropCanvas = document.createElement('canvas');
+            cropCanvas.width = cropW;
+            cropCanvas.height = cropH;
+            const cropCtx = cropCanvas.getContext('2d');
+            cropCtx.drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+            callback(cropCanvas.toDataURL('image/png'));
+          } else {
+            callback(canvas.toDataURL('image/png'));
+          }
+        } catch (e) {
+          callback(dataUrl);
+        }
+      };
+      img.onerror = function() {
+        callback(dataUrl);
+      };
+      img.src = dataUrl;
+    }
+
+    function loadBrandLogos() {
+      google.script.run
+        .withSuccessHandler(logos => {
+          if (!logos) return;
+          if (logos.bpjs) {
+            siapkanLogoBersihDanCrop(logos.bpjs, cleanUrl => {
+              document.getElementById('imgBpjs').src = cleanUrl;
+            });
+          }
+          if (logos.insanova) {
+            siapkanLogoBersihDanCrop(logos.insanova, cleanUrl => {
+              document.getElementById('imgInsanova').src = cleanUrl;
+            });
+          }
+          if (logos.error) {
+            const banner = document.getElementById('diagBanner');
+            banner.style.display = 'block';
+            banner.textContent = 'Peringatan Logo Drive: ' + logos.error;
+          }
+        })
+        .withFailureHandler(err => {
+          const banner = document.getElementById('diagBanner');
+          banner.style.display = 'block';
+          banner.textContent = 'Gagal memuat logo dari Drive: ' + err.message;
+        })
+        .getBrandLogos();
+    }
+
+    function updateHeaderClock() {
+      const now = new Date();
+      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const d = String(now.getDate()).padStart(2, '0');
+      const m = bulan[now.getMonth()];
+      const y = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('lastUpdated').textContent = `${d} ${m} ${y}, ${hh}:${mm} WIB`;
+    }
+
+    function fmtIndoShort(iso) {
+      if (!iso) return '-';
+      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const p = iso.split('-');
+      if (p.length !== 3) return iso;
+      return `${Number(p[2])} ${bulan[Number(p[1]) - 1]} ${p[0]}`;
+    }
+
+    function triggerInfoPopup(title, desc, type = 'success', autoHideMs = 6000) {
+      const toast = document.getElementById('popupToast');
+      const ico = document.getElementById('popupIco');
+      const tEl = document.getElementById('popupTitle');
+      const dEl = document.getElementById('popupDesc');
+
+      toast.className = 'popup-toast show type-' + type;
+      tEl.textContent = title;
+      dEl.textContent = desc;
+
+      if (type === 'success') ico.textContent = '✓';
+      else if (type === 'warn') ico.textContent = '!';
+      else if (type === 'error') ico.textContent = '✕';
+      else ico.textContent = 'i';
+
+      if (POPUP_TIMER) clearTimeout(POPUP_TIMER);
+      if (autoHideMs > 0) {
+        POPUP_TIMER = setTimeout(() => {
+          toast.classList.remove('show');
+        }, autoHideMs);
+      }
+    }
+
+    function closePopup() {
+      document.getElementById('popupToast').classList.remove('show');
+    }
+
+    function loadInitialData() {
+      google.script.run
+        .withSuccessHandler(res => {
+          const selFase = document.getElementById('selectFase');
+          const banner = document.getElementById('diagBanner');
+
+          if (!res || !res.success || !res.fases || res.fases.length === 0) {
+            selFase.innerHTML = '<option value="">-- Data Fase Tidak Ditemukan --</option>';
+            banner.style.display = 'block';
+            banner.textContent = (res && res.message) ? res.message : 'Gagal memuat daftar Fase dari sheet TIMELINE.';
+            return;
+          }
+
+          banner.style.display = 'none';
+          MASTER_FASES = res.fases;
+          selFase.innerHTML = '<option value="">-- Pilih Fase --</option>';
+          MASTER_FASES.forEach((f, idx) => {
+            const opt = document.createElement('option');
+            opt.value = idx;
+            opt.textContent = f.nama;
+            selFase.appendChild(opt);
+          });
+        })
+        .withFailureHandler(err => {
+          const banner = document.getElementById('diagBanner');
+          banner.style.display = 'block';
+          banner.textContent = 'Error server: ' + err.message;
+        })
+        .getInitialData();
+    }
+
+    function onFaseChange() {
+      const idx = document.getElementById('selectFase').value;
+      const selAkt = document.getElementById('selectAktivitas');
+      const hintFase = document.getElementById('hintFase');
+      SELECTED_AKT = null;
+      document.getElementById('inputTarget').value = '';
+      hitungStatus();
+
+      if (idx === '') {
+        selAkt.innerHTML = '<option value="">-- Pilih Fase Dahulu --</option>';
+        selAkt.disabled = true;
+        hintFase.textContent = 'Rentang fase tampil di sini';
+        return;
+      }
+
+      const fase = MASTER_FASES[Number(idx)];
+      const rangeStr = (fase.start && fase.end)
+        ? `${fmtIndoShort(fase.start)} s.d. ${fmtIndoShort(fase.end)} (${fase.aktivitas.length} Sub-Task)`
+        : `${fase.aktivitas.length} Sub-Task tersedia`;
+
+      hintFase.textContent = `Rentang fase: ${rangeStr}`;
+
+      selAkt.innerHTML = '<option value="">-- Pilih Sub-Task / Aktivitas --</option>';
+      fase.aktivitas.forEach((a, aIdx) => {
+        const opt = document.createElement('option');
+        opt.value = aIdx;
+        opt.textContent = a.nama;
+        selAkt.appendChild(opt);
+      });
+      selAkt.disabled = false;
+    }
+
+    function onAktivitasChange() {
+      const fIdx = document.getElementById('selectFase').value;
+      const aIdx = document.getElementById('selectAktivitas').value;
+      const hintAkt = document.getElementById('hintAktivitas');
+
+      if (fIdx === '' || aIdx === '') {
+        SELECTED_AKT = null;
+        hintAkt.textContent = 'Jadwal sub-task tampil di sini';
+        document.getElementById('inputTarget').value = '';
+        hitungStatus();
+        return;
+      }
+
+      SELECTED_AKT = MASTER_FASES[Number(fIdx)].aktivitas[Number(aIdx)];
+      if (SELECTED_AKT.start && SELECTED_AKT.end) {
+        const jadwalStr = `${fmtIndoShort(SELECTED_AKT.start)} s.d. ${fmtIndoShort(SELECTED_AKT.end)}`;
+        hintAkt.textContent = `Jadwal: ${jadwalStr}`;
+      } else {
+        hintAkt.textContent = 'Jadwal tanggal belum diisi di sheet';
+      }
+
+      onTanggalChange(true);
+    }
+
+    function onTanggalChange(showPopupAlert) {
+      const tglInput = document.getElementById('inputTanggal');
+      const hintTgl = document.getElementById('hintTanggal');
+      const targetEl = document.getElementById('inputTarget');
+      const val = tglInput.value;
+
+      tglInput.classList.remove('date-ok', 'date-out');
+      if (!val) return;
+
+      if (!SELECTED_AKT || !SELECTED_AKT.start || !SELECTED_AKT.end) {
+        if (showPopupAlert) {
+          triggerInfoPopup(
+            'Tanggal Progres Dipilih',
+            `Tanggal laporan diatur ke ${fmtIndoShort(val)}.`,
+            'info',
+            4500
+          );
+        }
+        return;
+      }
+
+      const dSel = new Date(val + 'T00:00:00');
+      const dStart = new Date(SELECTED_AKT.start + 'T00:00:00');
+      const dEnd = new Date(SELECTED_AKT.end + 'T00:00:00');
+      const rangeStr = `${fmtIndoShort(SELECTED_AKT.start)} – ${fmtIndoShort(SELECTED_AKT.end)}`;
+
+      if (dSel >= dStart && dSel <= dEnd) {
+        tglInput.classList.add('date-ok');
+        hintTgl.className = 'hint ok';
+        hintTgl.textContent = 'Sesuai rentang jadwal sub-task';
+
+        const totalDays = Math.max(1, Math.round((dEnd - dStart) / 86400000) + 1);
+        const elapsedDays = Math.round((dSel - dStart) / 86400000) + 1;
+        const pctBulat = Math.min(100, Math.max(0, Math.round((elapsedDays / totalDays) * 100)));
+        targetEl.value = pctBulat;
+
+        if (showPopupAlert) {
+          triggerInfoPopup(
+            'Tanggal Sesuai Jadwal Sub-Task',
+            `${fmtIndoShort(val)} berada dalam rentang (${rangeStr}). Target otomatis: ${pctBulat}%.`,
+            'success',
+            5500
+          );
+        }
+      } else if (dSel < dStart) {
+        tglInput.classList.add('date-out');
+        hintTgl.className = 'hint warn';
+        hintTgl.textContent = 'Tanggal sebelum jadwal dimulai';
+        targetEl.value = 0;
+
+        if (showPopupAlert) {
+          triggerInfoPopup(
+            'Perhatian: Sebelum Jadwal Mulai',
+            `Tanggal ${fmtIndoShort(val)} lebih awal dari jadwal sub-task (${rangeStr}). Target otomatis: 0%.`,
+            'warn',
+            6500
+          );
+        }
+      } else {
+        tglInput.classList.add('date-out');
+        hintTgl.className = 'hint warn';
+        hintTgl.textContent = 'Tanggal melewati batas selesai';
+        targetEl.value = 100;
+
+        if (showPopupAlert) {
+          triggerInfoPopup(
+            'Perhatian: Melewati Batas Jadwal',
+            `Tanggal ${fmtIndoShort(val)} melewati jadwal selesai sub-task (${rangeStr}). Target otomatis: 100%.`,
+            'warn',
+            6500
+          );
+        }
+      }
+
+      hitungStatus();
+    }
+
+    function filterAktualKey(e) {
+      const allowedControlKeys = [
+        'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
+        'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'
+      ];
+      if (allowedControlKeys.includes(e.key)) return true;
+      if ((e.ctrlKey || e.metaKey) && ['a', 'c', 'v', 'x'].includes(e.key.toLowerCase())) return true;
+
+      if (!/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        return false;
+      }
+
+      const el = e.target;
+      const start = el.selectionStart || 0;
+      const end = el.selectionEnd || 0;
+      const nextStr = el.value.slice(0, start) + e.key + el.value.slice(end);
+      const nextNum = Number(nextStr);
+
+      if (nextNum > 100) {
+        e.preventDefault();
+        triggerInfoPopup(
+          'Batas Maksimal 100%',
+          'Nilai Aktual Progres (%) dikunci hanya antara 0 sampai 100.',
+          'warn',
+          3500
+        );
+        return false;
+      }
+
+      return true;
+    }
+
+    function onAktualInput() {
+      const el = document.getElementById('inputAktual');
+      const cleaned = el.value.replace(/[^0-9]/g, '');
+
+      if (cleaned === '') {
+        el.value = '';
+        LAST_VALID_AKTUAL = '';
+        hitungStatus();
+        return;
+      }
+
+      const num = parseInt(cleaned, 10);
+      if (num > 100) {
+        el.value = LAST_VALID_AKTUAL;
+        triggerInfoPopup(
+          'Batas Maksimal 100%',
+          'Nilai Aktual Progres (%) tidak boleh lebih dari 100.',
+          'warn',
+          3500
+        );
+      } else {
+        el.value = String(num);
+        LAST_VALID_AKTUAL = String(num);
+      }
+
+      hitungStatus();
+    }
+
+    function onFileSelected() {
+      const fileInput = document.getElementById('inputFile');
+      const metaEl = document.getElementById('evidenceMetaText');
+      if (!fileInput.files || fileInput.files.length === 0) {
+        metaEl.innerHTML = '<span>PDF, Word, Excel, atau Gambar (Maks. 25 MB)</span>';
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+
+      if (file.size > 25 * 1024 * 1024) {
+        metaEl.innerHTML = `<span style="color:#dc2626; font-weight:700;">File terlalu besar (${sizeMB} MB). Maksimal 25 MB.</span>`;
+        triggerInfoPopup(
+          'Ukuran File Melebihi Batas',
+          `File "${file.name}" berukuran ${sizeMB} MB (batas maksimal 25 MB). Silakan pilih file lain.`,
+          'error',
+          7000
+        );
+        fileInput.value = '';
+        return;
+      }
+
+      metaEl.innerHTML = `<span style="color:#15803d; font-weight:700;">Siap diunggah: ${escapeHtml(file.name)} (${sizeMB} MB)</span>`;
+      triggerInfoPopup(
+        'Dokumen Evidence Siap Diunggah',
+        `File "${file.name}" (${sizeMB} MB) valid dan akan otomatis tersimpan ke Google Drive saat klik Simpan Data.`,
+        'info',
+        5500
+      );
+    }
+
+    function hitungStatus() {
+      const targetVal = document.getElementById('inputTarget').value;
+      const aktualVal = document.getElementById('inputAktual').value;
+      const box = document.getElementById('statusBox');
+      const ico = document.getElementById('statusIcon');
+      const txt = document.getElementById('statusText');
+      const hidden = document.getElementById('inputStatus');
+
+      box.className = 'status-display';
+
+      if (targetVal === '' || aktualVal === '') {
+        ico.textContent = '●';
+        txt.textContent = 'Otomatis dari Target & Aktual';
+        hidden.value = '';
+        return;
+      }
+
+      const target = Math.round(Number(targetVal));
+      const aktual = Math.round(Number(aktualVal));
+
+      if (aktual > target) {
+        box.classList.add('st-ahead');
+        ico.textContent = '▲';
+        txt.textContent = 'Ahead';
+        hidden.value = 'Ahead';
+      } else if (aktual === target) {
+        box.classList.add('st-ontrack');
+        ico.textContent = '✓';
+        txt.textContent = 'On Track';
+        hidden.value = 'On Track';
+      } else if ((target - aktual) <= 10) {
+        box.classList.add('st-atrisk');
+        ico.textContent = '!';
+        txt.textContent = 'At Risk';
+        hidden.value = 'At Risk';
+      } else {
+        box.classList.add('st-delayed');
+        ico.textContent = '✕';
+        txt.textContent = 'Delayed';
+        hidden.value = 'Delayed';
+      }
+    }
+
+    async function handleSimpan(e) {
+      e.preventDefault();
+      const fIdx = document.getElementById('selectFase').value;
+      const aIdx = document.getElementById('selectAktivitas').value;
+      if (fIdx === '' || aIdx === '') {
+        triggerInfoPopup('Data Belum Lengkap', 'Pilih Fase dan Sub-Task terlebih dahulu sebelum menyimpan.', 'warn', 5000);
+        return;
+      }
+
+      const aktualStr = document.getElementById('inputAktual').value.trim();
+      const aktualNum = Number(aktualStr);
+      if (aktualStr === '' || isNaN(aktualNum) || aktualNum < 0 || aktualNum > 100) {
+        triggerInfoPopup('Aktual Progres Tidak Valid', 'Isi Aktual Progres (%) dengan bilangan bulat antara 0 sampai 100.', 'warn', 5000);
+        return;
+      }
+
+      const faseObj = MASTER_FASES[Number(fIdx)];
+      const aktObj = faseObj.aktivitas[Number(aIdx)];
+      const fileInput = document.getElementById('inputFile');
+      const btn = document.getElementById('btnSimpan');
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        let evidenceUrl = '';
+        let evidenceName = '';
+        if (fileInput.files && fileInput.files.length > 0) {
+          const file = fileInput.files[0];
+          if (file.size > 25 * 1024 * 1024) {
+            throw new Error('Ukuran file melebihi batas maksimal 25 MB.');
+          }
+          btn.textContent = 'Mengunggah Evidence...';
+          triggerInfoPopup('Mengunggah Dokumen Evidence...', `Sedang mengunggah "${file.name}" ke Google Drive, mohon tunggu...`, 'info', 0);
+          evidenceUrl = await uploadFileChunked(file);
+          evidenceName = file.name;
+        }
+
+        const payload = {
+          fase: faseObj.nama,
+          aktivitas: aktObj.nama,
+          tanggal: document.getElementById('inputTanggal').value,
+          target: Math.round(Number(document.getElementById('inputTarget').value || 0)),
+          aktual: Math.round(aktualNum),
+          status: document.getElementById('inputStatus').value,
+          catatan: document.getElementById('inputCatatan').value,
+          evidenceUrl: evidenceUrl,
+          evidenceName: evidenceName
+        };
+
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false;
+            btn.innerHTML = SAVE_BTN_HTML;
+            if (res && res.success) {
+              updateHeaderClock();
+              triggerInfoPopup(
+                'Data berhasil disimpan!',
+                `Terakhir diperbarui: ${res.timestamp}`,
+                'success',
+                7000
+              );
+              resetForm();
+              loadRekapData();
+            } else {
+              triggerInfoPopup('Gagal Menyimpan', (res && res.message) || 'Terjadi kesalahan saat menyimpan data.', 'error', 7000);
+            }
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false;
+            btn.innerHTML = SAVE_BTN_HTML;
+            triggerInfoPopup('Error Server', err.message, 'error', 7000);
+          })
+          .simpanProgres(payload);
+
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = SAVE_BTN_HTML;
+        triggerInfoPopup('Gagal Mengunggah Evidence', err.message, 'error', 7000);
+      }
+    }
+
+    function uploadFileChunked(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = async function(ev) {
+          try {
+            const base64Full = ev.target.result.split(',')[1];
+            const chunkSize = 1500000;
+            const initRes = await runGas('initUploadChunk', file.name, file.type);
+
+            for (let i = 0; i < base64Full.length; i += chunkSize) {
+              const slice = base64Full.slice(i, i + chunkSize);
+              await runGas('appendUploadChunk', initRes.tempId, slice);
+            }
+
+            const finRes = await runGas('finalizeUploadChunk', initRes.tempId, file.name, file.type);
+            resolve(finRes.fileUrl);
+          } catch (e) {
+            reject(e);
+          }
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file dari perangkat.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function runGas(fnName, ...args) {
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject)[fnName](...args);
+      });
+    }
+
+    function resetForm() {
+      document.getElementById('progresForm').reset();
+      document.getElementById('inputTanggal').value = getLocalTodayISO();
+      document.getElementById('inputTanggal').classList.remove('date-ok', 'date-out');
+      document.getElementById('inputTarget').value = '';
+      LAST_VALID_AKTUAL = '';
+      document.getElementById('selectAktivitas').innerHTML = '<option value="">-- Pilih Fase Dahulu --</option>';
+      document.getElementById('selectAktivitas').disabled = true;
+      document.getElementById('hintFase').textContent = 'Rentang fase tampil di sini';
+      document.getElementById('hintAktivitas').textContent = 'Jadwal sub-task tampil di sini';
+      document.getElementById('hintTanggal').textContent = 'Warna berubah sesuai rentang jadwal';
+      document.getElementById('hintTanggal').className = 'hint';
+      document.getElementById('evidenceMetaText').innerHTML = '<span>PDF, Word, Excel, atau Gambar (Maks. 25 MB)</span>';
+      document.getElementById('statusBox').className = 'status-display';
+      document.getElementById('statusIcon').textContent = '●';
+      document.getElementById('statusText').textContent = 'Otomatis dari Target & Aktual';
+      document.getElementById('inputStatus').value = '';
+      SELECTED_AKT = null;
+    }
+
+    function onSearchRekap() {
+      CURRENT_PAGE = 1;
+      renderTable();
+    }
+
+    function changePageSize() {
+      PAGE_SIZE = Number(document.getElementById('pageSizeSelect').value) || 10;
+      CURRENT_PAGE = 1;
+      renderTable();
+    }
+
+    function goToPage(page) {
+      if (page < 1 || page > TOTAL_PAGES) return;
+      CURRENT_PAGE = page;
+      renderTable();
+    }
+
+    function loadRekapData() {
+      google.script.run
+        .withSuccessHandler(rows => {
+          REKAP_DATA = Array.isArray(rows) ? rows : [];
+          CURRENT_PAGE = 1;
+          renderTable();
+        })
+        .getRekapData();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('rekapBody');
+      const q = (document.getElementById('searchBox').value || '').toLowerCase().trim();
+
+      const filtered = REKAP_DATA.filter(r =>
+        !q ||
+        r.fase.toLowerCase().includes(q) ||
+        r.aktivitas.toLowerCase().includes(q) ||
+        r.status.toLowerCase().includes(q) ||
+        r.catatan.toLowerCase().includes(q)
+      );
+
+      const totalItems = filtered.length;
+      TOTAL_PAGES = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+      if (CURRENT_PAGE > TOTAL_PAGES) CURRENT_PAGE = TOTAL_PAGES;
+
+      const startIdx = (CURRENT_PAGE - 1) * PAGE_SIZE;
+      const endIdx = Math.min(startIdx + PAGE_SIZE, totalItems);
+      const pageRows = filtered.slice(startIdx, endIdx);
+
+      document.getElementById('pageInfoText').textContent = totalItems === 0
+        ? 'data (Menampilkan 0 dari 0 data)'
+        : `data (Menampilkan ${startIdx + 1}–${endIdx} dari ${totalItems} data)`;
+      document.getElementById('pageIndicator').textContent = `Hal. ${CURRENT_PAGE} / ${TOTAL_PAGES}`;
+      document.getElementById('btnFirstPage').disabled = CURRENT_PAGE <= 1;
+      document.getElementById('btnPrevPage').disabled = CURRENT_PAGE <= 1;
+      document.getElementById('btnNextPage').disabled = CURRENT_PAGE >= TOTAL_PAGES;
+      document.getElementById('btnLastPage').disabled = CURRENT_PAGE >= TOTAL_PAGES;
+
+      if (pageRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:22px; color:#64748b;">Belum ada data progres tersimpan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = pageRows.map((r, idx) => {
+        const stLower = r.status.toLowerCase();
+        let pillCls = 'ontrack';
+        let pillIco = '✓';
+        if (stLower === 'ahead') { pillCls = 'ahead'; pillIco = '▲'; }
+        else if (stLower === 'at risk') { pillCls = 'atrisk'; pillIco = '!'; }
+        else if (stLower === 'delayed' || stLower === 'behind') { pillCls = 'delayed'; pillIco = '✕'; }
+
+        const evCell = r.evidence
+          ? `<a href="${r.evidence}" target="_blank" class="ev-link" title="${escapeHtml(r.evidenceName)}">📄 Lihat File</a>`
+          : '-';
+
+        return `
+          <tr>
+            <td><strong>${startIdx + idx + 1}</strong></td>
+            <td>
+              <div class="fase-pill">${escapeHtml(r.fase)}</div>
+              <div class="akt-text">${escapeHtml(r.aktivitas)}</div>
+            </td>
+            <td style="white-space:nowrap;">${escapeHtml(r.tanggal)}</td>
+            <td><strong>${Math.round(r.target)}%</strong></td>
+            <td><strong>${Math.round(r.aktual)}%</strong></td>
+            <td><span class="st-pill ${pillCls}">${pillIco} ${escapeHtml(r.status)}</span></td>
+            <td>${escapeHtml(r.catatan)}</td>
+            <td>${evCell}</td>
+            <td style="white-space:nowrap; color:#475569; font-size:12px; font-weight:600;">${escapeHtml(r.timestamp)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+   
+   let URL_DASHBOARD = '';
+
+    // Ambil URL web app lebih dulu saat halaman dimuat agar navigasi _top tidak diblokir browser
+    google.script.run
+      .withSuccessHandler(function(url) {
+        if (url) {
+          const sep = url.indexOf('?') === -1 ? '?' : '&';
+          URL_DASHBOARD = url + sep + 'page=dashboard';
+        }
+      })
+      .getWebAppUrl();
+
+    function goToDashboard() {
+      const btn = document.getElementById('btnNavDashboard');
+      if (btn) btn.style.opacity = '0.7';
+
+      if (URL_DASHBOARD) {
+        window.open(URL_DASHBOARD, '_top');
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(url) {
+          if (btn) btn.style.opacity = '1';
+          if (url) {
+            const sep = url.indexOf('?') === -1 ? '?' : '&';
+            window.open(url + sep + 'page=dashboard', '_top');
+          }
+        })
+        .getWebAppUrl();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+  </script>
+</body>
+</html>

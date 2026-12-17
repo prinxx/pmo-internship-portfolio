@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | Monitoring Proyek Proyek Internal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <style>
+    :root {
+      --navy: #0d2b52;
+      --navy-header: #123763;
+      --royal: #1967d2;
+      --royal-hover: #1353ad;
+      --royal-soft: #e0f2fe;
+      --green: #15803d;
+      --green-mid: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --critical: #7f1d1d;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #eef9f2;
+      color: var(--text);
+      font-size: 13px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ==================== FLOWING WAVE BACKGROUND ==================== */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(125deg, #e7f9ed 0%, #f1fbf6 35%, #e6f6fe 72%, #d9f1fd 100%);
+    }
+
+    .bg-canvas svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==================== TOP HEADER ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 12px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, #eaf8e6 0%, #f3fbf2 52%, #e6f5fc 100%);
+      border-bottom: 1px solid #cbd5e1;
+      box-shadow: 0 2px 10px rgba(13, 43, 82, 0.05);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .brand-logo-img {
+      display: block;
+      object-fit: contain;
+      flex-shrink: 0;
+      mix-blend-mode: multiply; /* Otomatis melebur latar putih/abu-abu terang jadi transparan */
+    }
+
+    .logo-bpjs-img {
+      height: 42px;
+      width: auto;
+    }
+
+    .logo-insanova-img {
+      height: 46px;
+      width: auto;
+    }
+
+    .header-divider {
+      width: 2px;
+      height: 36px;
+      background: #0d2b52;
+      border-radius: 2px;
+    }
+
+    .header-title h1 {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0d2b52;
+      letter-spacing: 0.25px;
+      line-height: 1.15;
+    }
+
+    .header-title p {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e3a5f;
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .breadcrumb-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #123763;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #cbd5e1;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .header-update {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #0d2b52;
+    }
+
+    .header-update svg {
+      color: #123763;
+      flex-shrink: 0;
+    }
+
+    .header-update .u-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #1e3a5f;
+    }
+
+    .header-update .u-time {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0d2b52;
+    }
+
+    /* ==================== MAIN WORKSPACE ==================== */
+    .workspace {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex: 1;
+    }
+
+    /* Dark Navy Sidebar */
+    .sidebar {
+      width: 215px;
+      background: #0d2b52;
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      box-shadow: 2px 0 14px rgba(13, 43, 82, 0.14);
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 15px;
+      border-radius: 10px;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      text-decoration: none;
+      width: 100%;
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background: #1967d2;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(25, 103, 210, 0.4);
+    }
+
+    /* Kotak Panduan di Sidebar Biru Tua */
+    .sidebar-guide {
+      margin: 14px 0 0 0;
+      padding: 13px 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      border-radius: 12px;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      line-height: 1.48;
+    }
+
+    .sidebar-guide-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      color: #ffffff;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sidebar-guide-title .guide-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .sidebar-guide-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sidebar-guide-list li a {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .sidebar-guide-list li a:hover {
+      color: #ffffff;
+    }
+
+    .sidebar-guide-list .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(37, 99, 235, 0.35);
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      color: #93c5fd;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-guide-list strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* ==================== CONTENT AREA ==================== */
+    .main-content {
+      flex: 1;
+      padding: 18px 24px 48px 24px;
+      min-width: 0;
+    }
+
+    .content-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ==================== FILTER BAR ==================== */
+    .filter-bar {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(203, 213, 225, 0.95);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 16px;
+      align-items: end;
+      box-shadow: 0 4px 16px rgba(13, 43, 82, 0.05);
+    }
+
+    @media (max-width: 980px) {
+      .filter-bar { grid-template-columns: 1fr; }
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1e3a5f;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .filter-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .filter-group select:focus {
+      outline: none;
+      border-color: #1967d2;
+      box-shadow: 0 0 0 3px rgba(25, 103, 210, 0.14);
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0d2b52;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-action:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-action.primary {
+      background: #1456a8;
+      border-color: #1456a8;
+      color: #ffffff;
+    }
+
+    .btn-action.primary:hover {
+      background: #0f4487;
+    }
+
+    /* ==================== TOP SUMMARY: 4 KPI + PIE (DIAGRAM 7) ==================== */
+    .top-summary-grid {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #123763;
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 5px 16px rgba(13, 43, 82, 0.06);
+      transition: transform 0.15s ease;
+    }
+
+    .kpi-card:hover { transform: translateY(-2px); }
+    .kpi-card.green { border-left-color: #15803d; }
+    .kpi-card.blue { border-left-color: #1967d2; }
+    .kpi-card.red { border-left-color: #dc2626; }
+
+    .kpi-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon.navy { background: #123763; }
+    .kpi-icon.green { background: #15803d; }
+    .kpi-icon.blue { background: #1967d2; }
+    .kpi-icon.red { background: #dc2626; }
+
+    .kpi-body { flex: 1; min-width: 0; }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 3px;
+    }
+
+    .kpi-label.navy { color: #123763; }
+    .kpi-label.green { color: #15803d; }
+    .kpi-label.blue { color: #1967d2; }
+    .kpi-label.red { color: #dc2626; }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .kpi-num { font-size: 28px; font-weight: 800; line-height: 1.05; }
+    .kpi-num.navy { color: #0d2b52; }
+    .kpi-num.green { color: #15803d; }
+    .kpi-num.blue { color: #1967d2; }
+    .kpi-num.red { color: #dc2626; }
+
+    .kpi-sep { width: 2px; height: 22px; border-radius: 2px; align-self: center; }
+    .kpi-sep.green { background: #86efac; }
+    .kpi-sep.blue { background: #93c5fd; }
+    .kpi-sep.red { background: #fca5a5; }
+
+    .kpi-pct { font-size: 18px; font-weight: 700; }
+    .kpi-pct.green { color: #15803d; }
+    .kpi-pct.blue { color: #1967d2; }
+    .kpi-pct.red { color: #dc2626; }
+
+    .kpi-sub { font-size: 11.5px; font-weight: 600; color: #64748b; margin-top: 3px; }
+
+    /* ==================== SHARED PANEL CARD ==================== */
+    .panel-card {
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 5px 18px rgba(13, 43, 82, 0.06);
+      min-width: 0;
+    }
+
+    .panel-header {
+      background: #123763;
+      color: #ffffff;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+    }
+
+    .panel-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* PIE CHART (DIAGRAM 7) */
+    .pie-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      position: relative;
+      min-height: 245px;
+    }
+
+    .pie-canvas-box {
+      width: 100%;
+      max-width: 370px;
+      height: 235px;
+      position: relative;
+    }
+
+    .pie-center-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .pie-center-num { font-size: 26px; font-weight: 800; color: #0d2b52; line-height: 1.1; }
+    .pie-center-sub { font-size: 10.5px; font-weight: 700; color: #64748b; }
+
+    /* ==================== TWO COLUMN GRID: DIAGRAM 1 & DIAGRAM 3 ==================== */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    /* ==================== DIAGRAM 1: GAUGE PROGRES KESELURUHAN (ANTI-TUMPUK & INTERAKTIF) ==================== */
+    .gauge-layout {
+      padding: 18px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .gauge-canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      height: 215px;
+      margin: 0 auto;
+    }
+
+    .gauge-center-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      pointer-events: none;
+    }
+
+    .gauge-stat { text-align: center; transition: opacity 0.2s ease; }
+    .gauge-stat .g-val { font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .gauge-stat .g-val.target { color: #245d96; }
+    .gauge-stat .g-val.aktual { color: #15803d; }
+    .gauge-stat.dimmed { opacity: 0.32; }
+    .gauge-stat .g-lbl { font-size: 11px; font-weight: 700; color: #475569; margin-top: 2px; }
+
+    .gauge-divider {
+      width: 2.5px;
+      height: 34px;
+      background: #eab308;
+      border-radius: 2px;
+    }
+
+    .gauge-scale-row {
+      width: 100%;
+      max-width: 345px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    .gauge-legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      width: 100%;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .legend-chip:hover { background: #f1f5f9; }
+    .legend-chip.is-hidden { text-decoration: line-through; opacity: 0.48; }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .deviasi-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .deviasi-pill.pos { background: #dcfce7; color: #15803d; }
+    .deviasi-pill.neg { background: #fef3c7; color: #b45309; }
+
+    /* ==================== DIAGRAM 3: DURASI PROGRAM (INTERAKTIF) ==================== */
+    .durasi-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .durasi-top {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .durasi-period { display: flex; align-items: center; gap: 12px; }
+
+    .durasi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #123763;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .durasi-badge-pct {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .durasi-bar-track {
+      width: 100%;
+      height: 30px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .durasi-bar-fill {
+      background: #15803d;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      padding: 0 12px;
+      transition: all 0.3s ease;
+    }
+
+    .durasi-bar-fill.is-muted { opacity: 0.25; text-decoration: line-through; }
+
+    .durasi-bar-rem {
+      flex: 1;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      padding: 0 12px;
+      transition: all 0.3s ease;
+    }
+
+    .durasi-bar-rem.is-muted { opacity: 0.3; text-decoration: line-through; }
+
+    .durasi-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .durasi-stat-box { padding: 4px; border-radius: 8px; transition: all 0.2s ease; }
+    .durasi-stat-box:not(:last-child) { border-right: 1px solid #e2e8f0; }
+    .durasi-stat-box.is-highlighted { background: #eff6ff; transform: scale(1.03); }
+
+    /* ==================== DIAGRAM 2: BAR CHART PER FASE ==================== */
+    .fase-chart-box {
+      padding: 18px 22px;
+      height: 320px;
+      position: relative;
+      width: 100%;
+    }
+
+    /* LOADING OVERLAY */
+    #loadingOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(232, 247, 240, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      gap: 12px;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid #cbd5e1;
+      border-top-color: #0d2b52;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 1200px) {
+      .top-summary-grid,
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOWING BPJS/INSANOVA WAVE BACKGROUND (PERSIS INDEX.HTML) -->
+  <div class="bg-canvas">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ribbonLime" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#a3e635" stop-opacity="0.38"/>
+          <stop offset="50%" stop-color="#4ade80" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.32"/>
+        </linearGradient>
+        <linearGradient id="ribbonCyan" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.45"/>
+          <stop offset="60%" stop-color="#86efac" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#bef264" stop-opacity="0.3"/>
+        </linearGradient>
+        <linearGradient id="navySwoosh" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0d3b66" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.55"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#ribbonLime)" d="M0,0 L1440,0 L1440,260 C1180,140 820,330 460,210 C220,130 90,190 0,240 Z"/>
+      <path fill="url(#ribbonCyan)" d="M0,460 C340,340 720,560 1120,380 C1280,310 1380,320 1440,340 L1440,900 L0,900 Z"/>
+      <path fill="url(#navySwoosh)" d="M0,560 C180,610 290,740 340,900 L0,900 Z"/>
+      <path fill="#84cc16" fill-opacity="0.24" d="M240,900 C480,720 880,680 1440,790 L1440,900 Z"/>
+    </svg>
+  </div>
+
+  <div id="loadingOverlay">
+    <div class="spinner"></div>
+    <div style="font-weight: 700; color: #0d2b52; font-size: 13.5px;">Memuat data Dashboard Monitoring Proyek Proyek Internal...</div>
+  </div>
+
+  <!-- TOP HEADER (PERSIS INDEX.HTML) -->
+  <header class="topbar">
+    <div class="brand-cluster">
+      <img id="imgBpjs" class="brand-logo-img logo-bpjs-img" alt="Nama Instansi" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/>" />
+      <img id="imgInsanova" class="brand-logo-img logo-insanova-img" alt="INSANOVA" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/>" />
+
+      <div class="header-divider"></div>
+
+      <div class="header-title">
+        <h1>MONITORING PROYEK PROYEK INTERNAL</h1>
+        <p>Integrasi Data | Dashboard Kendali Implementasi </p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="breadcrumb-pill">INSANOVA / PORTOFOLIO PROYEK / PROYEK INTERNAL</div>
+      <div class="header-update">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+          <rect x="7" y="14" width="3" height="3" fill="currentColor"></rect>
+        </svg>
+        <div>
+          <div class="u-label">Update Data Terakhir</div>
+          <div class="u-time" id="headerLastUpdate">Memuat...</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+  <!-- DARK NAVY SIDEBAR -->
+    <aside class="sidebar">
+      <button type="button" class="nav-btn active">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+        Dashboard
+      </button>
+
+      <button type="button" class="nav-btn" onclick="goBackToInputPage()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+        Input Progres
+      </button>
+
+      <button type="button" class="nav-btn" onclick="document.getElementById('sec-rincian-timeline').scrollIntoView({behavior:'smooth'})">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        Laporan
+      </button>
+
+      <!-- PANDUAN RINGKASAN VISUAL DI SIDEBAR -->
+      <div class="sidebar-guide">
+        <div class="sidebar-guide-title">
+          <span class="guide-icon">i</span>
+          <span>Ringkasan Visual</span>
+        </div>
+        <ol class="sidebar-guide-list">
+          <li>
+            <a href="#sec-progres-program">
+              <span class="step-num">1</span>
+              <span><strong>Progres Program:</strong> Gauge semi-lingkaran Target vs Aktual (%).</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sec-progres-fase">
+              <span class="step-num">2</span>
+              <span><strong>Progres per Fase:</strong> Perbandingan batang Target vs Aktual tiap fase.</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sec-durasi-program">
+              <span class="step-num">3</span>
+              <span><strong>Durasi Program:</strong> Hari berjalan vs sisa hari hingga Go Live.</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sec-kurva-s">
+              <span class="step-num">4</span>
+              <span><strong>Kurva S Sub-Task:</strong> Detail progres harian per aktivitas.</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sec-risiko-isu">
+              <span class="step-num">5</span>
+              <span><strong>Risiko &amp; Isu:</strong> Daftar Risiko Proyek &amp; Log Hambatan.</span>
+            </a>
+          </li>
+        </ol>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <div class="content-container">
+        <!-- FILTER BAR ATAS -->
+        <section class="filter-bar">
+          <div class="filter-group">
+            <label for="filterFase">Filter Fase Proyek</label>
+            <select id="filterFase" onchange="applyTopFilters()">
+              <option value="ALL">Semua Fase (Keseluruhan Program — 7 Fase)</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterStatus">Filter Status Aktivitas</label>
+            <select id="filterStatus" onchange="applyTopFilters()">
+              <option value="ALL">Semua Status</option>
+              <option value="Selesai">Selesai</option>
+              <option value="On-going">Berjalan (On-going)</option>
+              <option value="Delayed">Delayed</option>
+              <option value="Belum Mulai">Belum Mulai</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button type="button" class="btn-action" onclick="resetTopFilters()">Reset Filter</button>
+            <button type="button" class="btn-action primary" onclick="loadData()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              Refresh Data
+            </button>
+          </div>
+        </section>
+
+        <!-- BARIS 1: 4 KPI CARDS + PIE CHART (DIAGRAM 7) -->
+        <section class="top-summary-grid">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon navy">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="6" y="4" width="12" height="16" rx="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label navy">Total Aktivitas</div>
+                <div class="kpi-value-row"><span class="kpi-num navy" id="scTotal">0</span></div>
+                <div class="kpi-sub">Total seluruh aktivitas program</div>
+              </div>
+            </div>
+
+            <div class="kpi-card green">
+              <div class="kpi-icon green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label green">Selesai</div>
+                <div class="kpi-value-row">
+                  <span class="kpi-num green" id="scSelesai">0</span>
+                  <span class="kpi-sep green"></span>
+                  <span class="kpi-pct green" id="scSelesaiPct">0.00%</span>
+                </div>
+                <div class="kpi-sub">Aktual progres mencapai 100%</div>
+              </div>
+            </div>
+
+            <div class="kpi-card blue">
+              <div class="kpi-icon blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label blue">Berjalan (On-going)</div>
+                <div class="kpi-value-row">
+                  <span class="kpi-num blue" id="scOngoing">0</span>
+                  <span class="kpi-sep blue"></span>
+                  <span class="kpi-pct blue" id="scOngoingPct">0.00%</span>
+                </div>
+                <div class="kpi-sub">Sedang dalam tahap pengerjaan</div>
+              </div>
+            </div>
+
+            <div class="kpi-card red">
+              <div class="kpi-icon red">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="9" y1="6" x2="9" y2="18"></line><line x1="15" y1="6" x2="15" y2="18"></line></svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label red">Belum Selesai</div>
+                <div class="kpi-value-row">
+                  <span class="kpi-num red" id="scBelum">0</span>
+                  <span class="kpi-sep red"></span>
+                  <span class="kpi-pct red" id="scBelumPct">0.00%</span>
+                </div>
+                <div class="kpi-sub" id="scBelumSub">0 On-going • 0 Delayed • 0 Belum Mulai</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DIAGRAM 7: PIE CHART KOMPOSISI STATUS AKTIVITAS -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                <span>7. KOMPOSISI STATUS AKTIVITAS</span>
+              </div>
+            </div>
+            <div class="pie-wrapper">
+              <div class="pie-canvas-box">
+                <canvas id="statusPieChart"></canvas>
+                <div class="pie-center-label">
+                  <div class="pie-center-num" id="pieCenterTotal">0</div>
+                  <div class="pie-center-sub">Total Aktivitas</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BARIS 2: DIAGRAM 1 (GAUGE INTERAKTIF) & DIAGRAM 3 (DURASI INTERAKTIF) -->
+        <section class="two-col-grid">
+          <!-- DIAGRAM 1 -->
+          <div class="panel-card" id="sec-progres-program">
+            <div class="panel-header">
+              <div class="panel-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2a10 10 0 1 0 10 10"></path><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span>1. PROGRES KESELURUHAN PROGRAM (%)</span>
+              </div>
+              <span class="panel-badge" id="gaugeBadge">Semua Fase (0 Aktivitas)</span>
+            </div>
+            <div class="gauge-layout">
+              <div class="gauge-canvas-wrap">
+                <canvas id="overallGaugeChart"></canvas>
+                <div class="gauge-center-overlay">
+                  <div class="gauge-stat" id="gaugeStatTargetBox">
+                    <div class="g-val target" id="gaugeTargetVal">0.00%</div>
+                    <div class="g-lbl">Target</div>
+                  </div>
+                  <div class="gauge-divider"></div>
+                  <div class="gauge-stat" id="gaugeStatAktualBox">
+                    <div class="g-val aktual" id="gaugeAktualVal">0.00%</div>
+                    <div class="g-lbl">Aktual</div>
+                  </div>
+                </div>
+              </div>
+              <div class="gauge-scale-row">
+                <span>0%</span><span>50%</span><span>100%</span>
+              </div>
+              <div class="gauge-legend-row">
+                <span class="legend-chip" id="legGaugeAktual" title="Klik untuk menampilkan/menyembunyikan Ring Aktual" onclick="toggleGaugeRing(0)">
+                  <i class="legend-dot" style="background:#15803d;"></i>Ring Luar: Aktual (%)
+                </span>
+                <span class="legend-chip" id="legGaugeTarget" title="Klik untuk menampilkan/menyembunyikan Ring Target" onclick="toggleGaugeRing(1)">
+                  <i class="legend-dot" style="background:#245d96;"></i>Ring Dalam: Target (%)
+                </span>
+                <span class="deviasi-pill pos" id="gaugeDeviasi">Deviasi: 0.00% dari Target</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DIAGRAM 3 -->
+          <div class="panel-card" id="sec-durasi-program">
+            <div class="panel-header">
+              <div class="panel-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span>3. DURASI PROGRAM (HARI BERJALAN VS SISA HARI)</span>
+              </div>
+              <span class="panel-badge" id="durasiTotalBadge">0 Hari Kalender</span>
+            </div>
+            <div class="durasi-body">
+              <div class="durasi-top">
+                <div class="durasi-period">
+                  <div class="durasi-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:13px;font-weight:800;color:#0f172a;">Periode Implementasi Proyek Proyek Internal</div>
+                    <div style="font-size:12px;color:#64748b;font-weight:600;" id="durasiPeriodeText">Mulai: - s.d. Selesai: -</div>
+                  </div>
+                </div>
+                <span class="durasi-badge-pct" id="durasiPctBadge">0.0% Waktu Berjalan</span>
+              </div>
+
+              <div>
+                <div class="durasi-bar-track">
+                  <div class="durasi-bar-fill" id="durasiFillBar" style="width:50%;" onclick="toggleDurasiSegment('berjalan')" title="Klik untuk highlight/coret Sudah Berjalan">0 Hari (0%)</div>
+                  <div class="durasi-bar-rem" id="durasiRemBar" onclick="toggleDurasiSegment('sisa')" title="Klik untuk highlight/coret Sisa Hari">0 Hari (0%)</div>
+                </div>
+                <div style="display:flex;justify-content:center;gap:14px;margin-top:8px;">
+                  <span class="legend-chip" id="legDurasiBerjalan" onclick="toggleDurasiSegment('berjalan')" title="Klik untuk coret/tampilkan Sudah Berjalan">
+                    <i class="legend-dot" style="background:#15803d;"></i>Sudah Berjalan
+                  </span>
+                  <span class="legend-chip" id="legDurasiSisa" onclick="toggleDurasiSegment('sisa')" title="Klik untuk coret/tampilkan Sisa Hari">
+                    <i class="legend-dot" style="background:#cbd5e1;"></i>Sisa Hari
+                  </span>
+                </div>
+              </div>
+
+              <div class="durasi-stats">
+                <div class="durasi-stat-box" id="boxStatBerjalan">
+                  <div style="font-size:11px;font-weight:700;color:#64748b;">Sudah Berjalan</div>
+                  <div style="font-size:22px;font-weight:800;color:#15803d;" id="statBerjalan">0</div>
+                  <div style="font-size:11px;color:#64748b;">Hari</div>
+                </div>
+                <div class="durasi-stat-box" id="boxStatSisa">
+                  <div style="font-size:11px;font-weight:700;color:#64748b;">Sisa Hari</div>
+                  <div style="font-size:22px;font-weight:800;color:#1967d2;" id="statSisa">0</div>
+                  <div style="font-size:11px;color:#64748b;">Hari</div>
+                </div>
+                <div class="durasi-stat-box">
+                  <div style="font-size:11px;font-weight:700;color:#64748b;">Total Durasi</div>
+                  <div style="font-size:22px;font-weight:800;color:#0f172a;" id="statTotalDurasi">0</div>
+                  <div style="font-size:11px;color:#64748b;">Hari</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BARIS 3: DIAGRAM 2 (PROGRES PER FASE - AKTUAL VS TARGET %) -->
+        <section class="panel-card" id="sec-progres-fase">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              <span>2. PROGRES PER FASE — AKTUAL VS TARGET (%)</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;font-size:11.5px;font-weight:700;">
+              <span style="cursor:pointer;" id="legFaseAktual" onclick="toggleFaseBarDataset(0)"><i class="legend-dot" style="background:#16a34a;margin-right:5px;"></i>Aktual Progres (%)</span>
+              <span style="cursor:pointer;" id="legFaseTarget" onclick="toggleFaseBarDataset(1)"><i class="legend-dot" style="background:#f59e0b;margin-right:5px;"></i>Target Progres (%)</span>
+            </div>
+          </div>
+          <div class="fase-chart-box">
+            <canvas id="faseBarChart"></canvas>
+          </div>
+        </section>
+
+        <!-- BARIS 4: DIAGRAM 4 (KURVA S — DETIL PROGRES AKTIVITAS SUB-TASK) -->
+        <section class="panel-card" id="sec-kurva-s">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span>4. KURVA S — DETIL PROGRES AKTIVITAS (SUB-TASK)</span>
+            </div>
+            <span class="panel-badge" id="kurvaPicBadge">PIC: -</span>
+          </div>
+
+          <div style="padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+              <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 14px;">
+                <label for="kurvaFilterFase" style="display:block; font-size:11px; font-weight:700; color:#64748b; margin-bottom:4px;">Filter Fase:</label>
+                <select id="kurvaFilterFase" onchange="onKurvaFaseChange()" style="width:100%; border:none; background:transparent; font-family:inherit; font-size:13px; font-weight:700; color:#0f172a; outline:none; cursor:pointer;"></select>
+              </div>
+              <div style="background: #eff6ff; border: 1px solid #93c5fd; border-radius: 10px; padding: 10px 14px;">
+                <label for="kurvaFilterSubtask" style="display:block; font-size:11px; font-weight:700; color:#1967d2; margin-bottom:4px;">Detil Aktivitas (Sub-Task):</label>
+                <select id="kurvaFilterSubtask" onchange="renderKurvaSChart()" style="width:100%; border:none; background:transparent; font-family:inherit; font-size:13px; font-weight:700; color:#0f172a; outline:none; cursor:pointer;"></select>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;">
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:11px 14px;">
+                <div style="font-size:11px; font-weight:600; color:#64748b;">Jadwal Sub-Task</div>
+                <div style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:3px;" id="kurvaInfoJadwal">-</div>
+              </div>
+              <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:11px 14px;">
+                <div style="font-size:11px; font-weight:600; color:#1967d2;" id="kurvaInfoTargetLbl">Target s.d. -</div>
+                <div style="font-size:16px; font-weight:800; color:#1967d2; margin-top:2px;" id="kurvaInfoTargetVal">0.0%</div>
+              </div>
+              <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:11px 14px;">
+                <div style="font-size:11px; font-weight:600; color:#15803d;">Aktual Realisasi</div>
+                <div style="font-size:16px; font-weight:800; color:#15803d; margin-top:2px;" id="kurvaInfoAktualVal">0.0%</div>
+              </div>
+              <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:11px 14px;" id="kurvaInfoStatusBox">
+                <div style="font-size:11px; font-weight:600; color:#64748b;">Deviasi &amp; Status</div>
+                <div style="font-size:14px; font-weight:800; color:#15803d; margin-top:3px;" id="kurvaInfoDeviasiVal">+0.0% • ON TRACK ✓</div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:18px; font-size:12px; font-weight:700; color:#334155;">
+              <span style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;" id="legKurvaTarget" onclick="toggleKurvaDataset(0)">
+                <span style="width:12px; height:12px; border-radius:50%; background:#1967d2; display:inline-block;"></span>
+                Target Rencana (%) — Jadwal Baseline
+              </span>
+              <span style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;" id="legKurvaAktual" onclick="toggleKurvaDataset(1)">
+                <span style="width:12px; height:12px; border-radius:50%; border:2.5px solid #15803d; background:#ffffff; display:inline-block;"></span>
+                Aktual Realisasi (%) — Rekap Input Progres
+              </span>
+            </div>
+
+            <div style="height: 290px; position: relative; width: 100%;">
+              <canvas id="kurvaSChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- BARIS 5: DIAGRAM 5 (DAFTAR RISIKO PROYEK) & DIAGRAM 6 (ISU / HAMBATAN) -->
+        <style>
+          .bottom-risk-issue-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            align-items: stretch;
+          }
+          @media (max-width: 1200px) {
+            .bottom-risk-issue-grid { grid-template-columns: 1fr; }
+          }
+          .panel-toolbar {
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #ffffff;
+          }
+          .chip-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+          .filter-chip {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+          }
+          .filter-chip:hover { background: #e2e8f0; }
+          .filter-chip.active { background: #123763; color: #ffffff; border-color: #123763; }
+          .filter-chip.chip-critical.active { background: #7f1d1d; border-color: #7f1d1d; color: #ffffff; }
+          .filter-chip.chip-high.active, .filter-chip.chip-open.active { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+          .filter-chip.chip-proses.active { background: #d97706; border-color: #d97706; color: #ffffff; }
+          .filter-chip.chip-selesai.active { background: #15803d; border-color: #15803d; color: #ffffff; }
+
+          .search-input {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-family: inherit;
+            font-size: 12px;
+            color: #0f172a;
+            outline: none;
+            min-width: 205px;
+          }
+          .search-input:focus { border-color: #1967d2; background: #ffffff; }
+
+          .table-scroll {
+            max-height: 540px;
+            overflow-y: auto;
+            overflow-x: auto;
+            margin: 12px 16px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+          }
+          table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+          table.data-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #123763;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 10px 11px;
+            white-space: nowrap;
+          }
+          table.data-table tbody td {
+            padding: 11px 11px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+            color: #334155;
+          }
+          table.data-table tbody tr:last-child td { border-bottom: none; }
+          table.data-table tbody tr:hover { background-color: #f8fafc; }
+
+          .col-code { font-weight: 800; color: #0d2b52; white-space: nowrap; min-width: 84px; width: 84px; }
+          .col-title-cell { font-weight: 700; color: #0f172a; min-width: 155px; }
+
+          .bullet-list { display: flex; flex-direction: column; gap: 4px; }
+          .bullet-item { display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
+          .bullet-marker { font-weight: 800; color: #123763; flex-shrink: 0; min-width: 14px; }
+          .bullet-text { flex: 1; word-break: break-word; }
+
+          .badge-pill {
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+          }
+          .lvl-critical { background: #7f1d1d; color: #ffffff; }
+          .lvl-high { background: #dc2626; color: #ffffff; }
+          .lvl-medium { background: #fef3c7; color: #b45309; }
+          .lvl-low { background: #dcfce7; color: #15803d; }
+
+          .dmp-tinggi { background: #fee2e2; color: #b91c1c; border-radius: 6px; }
+          .dmp-sedang { background: #fef3c7; color: #b45309; border-radius: 6px; }
+          .dmp-rendah { background: #dcfce7; color: #15803d; border-radius: 6px; }
+
+          .st-open { background: #fee2e2; color: #b91c1c; }
+          .st-proses { background: #fef3c7; color: #b45309; }
+          .st-selesai { background: #dcfce7; color: #15803d; }
+          .st-ongoing { background: #dbeafe; color: #1967d2; }
+          .st-belum { background: #f1f5f9; color: #334155; }
+          .st-delayed { background: #fee2e2; color: #b91c1c; }
+
+          .empty-state { text-align: center; padding: 28px 16px; color: #64748b; font-weight: 600; }
+
+          .fase-tag-mini {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-bottom: 4px;
+          }
+          .mini-prog-track {
+            width: 90px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 4px;
+          }
+          .mini-prog-fill {
+            height: 100%;
+            background: #15803d;
+            border-radius: 999px;
+          }
+          tr.timeline-row-clickable { cursor: pointer; transition: background-color 0.12s ease; }
+          tr.timeline-row-clickable:hover { background-color: #eff6ff !important; }
+        </style>
+
+        <section class="bottom-risk-issue-grid" id="sec-risiko-isu">
+          <!-- PANEL 5: DAFTAR RISIKO PROYEK -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <span>5. DAFTAR RISIKO PROYEK</span>
+              </div>
+              <span class="panel-badge" id="riskTotalBadge">Total: 0 Risiko</span>
+            </div>
+            <div class="panel-toolbar">
+              <div class="chip-group" id="riskLevelChips">
+                <button type="button" class="filter-chip active" data-level="ALL" onclick="setRiskLevel('ALL', this)">Semua (0)</button>
+                <button type="button" class="filter-chip chip-critical" data-level="Critical" onclick="setRiskLevel('Critical', this)">Critical (0)</button>
+                <button type="button" class="filter-chip chip-high" data-level="High" onclick="setRiskLevel('High', this)">High (0)</button>
+                <button type="button" class="filter-chip" data-level="Medium" onclick="setRiskLevel('Medium', this)">Medium (0)</button>
+                <button type="button" class="filter-chip" data-level="Low" onclick="setRiskLevel('Low', this)">Low (0)</button>
+              </div>
+              <input type="text" class="search-input" id="riskSearchInput" placeholder="Cari kode / risiko / mitigasi..." oninput="renderRiskTable()" />
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="col-code">Kode</th>
+                    <th>Uraian Risiko</th>
+                    <th>Dampak</th>
+                    <th>Mitigasi</th>
+                    <th style="text-align:center;">Level</th>
+                  </tr>
+                </thead>
+                <tbody id="riskTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PANEL 6: ISU / HAMBATAN -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <span>6. ISU / HAMBATAN</span>
+              </div>
+              <span class="panel-badge" id="issueTotalBadge">Total: 0 Isu</span>
+            </div>
+            <div class="panel-toolbar">
+              <div class="chip-group" id="issueStatusChips">
+                <button type="button" class="filter-chip active" data-status="ALL" onclick="setIssueStatus('ALL', this)">Semua (0)</button>
+                <button type="button" class="filter-chip chip-open" data-status="Open" onclick="setIssueStatus('Open', this)">Open (0)</button>
+                <button type="button" class="filter-chip chip-proses" data-status="Proses Tindak Lanjut" onclick="setIssueStatus('Proses Tindak Lanjut', this)">Proses Tindak Lanjut (0)</button>
+                <button type="button" class="filter-chip chip-selesai" data-status="Selesai" onclick="setIssueStatus('Selesai', this)">Selesai (0)</button>
+              </div>
+              <input type="text" class="search-input" id="issueSearchInput" placeholder="Cari ID / rincian isu..." oninput="renderIssueTable()" />
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="col-code">ID</th>
+                    <th>Uraian Isu</th>
+                    <th>Dampak</th>
+                    <th>Tindak Lanjut</th>
+                    <th style="text-align:center;">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="issueTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- BARIS 6: RINCIAN PROGRES AKTIVITAS (TIMELINE) -->
+        <section class="panel-card" id="sec-rincian-timeline">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+              <span>RINCIAN PROGRES AKTIVITAS (TIMELINE)</span>
+            </div>
+            <span class="panel-badge" id="timelineTotalBadge">0 Aktivitas</span>
+          </div>
+          <div class="panel-toolbar">
+            <div style="font-size:12.5px; color:#334155; font-weight:500;">
+              Klik baris aktivitas di bawah untuk langsung melihat grafik <strong>Kurva S</strong> detilnya.
+            </div>
+            <input type="text" class="search-input" id="timelineSearchInput" placeholder="Cari aktivitas / PIC..." oninput="renderTimelineTable()" style="min-width:250px;" />
+          </div>
+          <div class="table-scroll" style="max-height: 560px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:60px;">No.</th>
+                  <th>Fase / Aktivitas</th>
+                  <th>PIC</th>
+                  <th style="white-space:nowrap;">Jadwal</th>
+                  <th style="white-space:nowrap;">Target (%)</th>
+                  <th style="white-space:nowrap;">Aktual (%)</th>
+                  <th style="text-align:center;">Status</th>
+                  <th>Keterangan / Catatan</th>
+                </tr>
+              </thead>
+              <tbody id="timelineTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    var GLOBAL_DATA = {
+      timeline: { items: [], faseSummary: [], meta: {} },
+      logHarian: [],
+      risks: [],
+      issues: []
+    };
+
+    var WEB_APP_BASE_URL = '';
+    var selectedRiskLevel = 'ALL';
+    var selectedIssueStatus = 'ALL';
+
+    var statusPieInstance = null;
+    var overallGaugeInstance = null;
+    var faseBarInstance = null;
+    var kurvaSInstance = null;
+
+    var gaugeRingVisible = [true, true];
+    var durasiSegmentMuted = { berjalan: false, sisa: false };
+
+    if (typeof ChartDataLabels !== 'undefined') {
+      Chart.register(ChartDataLabels);
+      Chart.defaults.font.family = "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof google.script.run.getWebAppUrl === 'function') {
+        google.script.run
+          .withSuccessHandler(function(url) {
+            if (url) WEB_APP_BASE_URL = url;
+          })
+          .getWebAppUrl();
+      }
+
+      if (typeof google.script.run.getBrandLogos === 'function') {
+        google.script.run
+          .withSuccessHandler(function(logos) {
+            if (logos && logos.bpjs) applyTransparentLogo(logos.bpjs, 'imgBpjs');
+            if (logos && logos.insanova) applyTransparentLogo(logos.insanova, 'imgInsanova');
+          })
+          .withFailureHandler(function(err) {
+            console.warn('Logo tidak dapat dimuat:', err);
+          })
+          .getBrandLogos();
+      }
+
+      loadData();
+    });
+
+    function applyTransparentLogo(dataUri, imgElementId) {
+      var imgEl = document.getElementById(imgElementId);
+      if (!imgEl) return;
+
+      var tempImg = new Image();
+      tempImg.onload = function() {
+        var canvas = document.createElement('canvas');
+        var w = tempImg.naturalWidth || tempImg.width;
+        var h = tempImg.naturalHeight || tempImg.height;
+        canvas.width = w;
+        canvas.height = h;
+
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(tempImg, 0, 0);
+
+        var imgData = ctx.getImageData(0, 0, w, h);
+        var data = imgData.data;
+
+        var minX = w, minY = h, maxX = 0, maxY = 0;
+        var hasVisiblePixel = false;
+
+        for (var y = 0; y < h; y++) {
+          for (var x = 0; x < w; x++) {
+            var idx = (y * w + x) * 4;
+            var r = data[idx];
+            var g = data[idx + 1];
+            var b = data[idx + 2];
+            var a = data[idx + 3];
+
+            // Deteksi kotak putih & abu-abu checkerboard (R, G, B mirip & terang > 215)
+            var isNeutralLight = (r > 215 && g > 215 && b > 215 && Math.abs(r - g) < 15 && Math.abs(g - b) < 15);
+            if (a === 0 || isNeutralLight) {
+              data[idx + 3] = 0;
+            } else if (a > 20) {
+              hasVisiblePixel = true;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+
+        // Potong (auto-crop) ruang kosong di pinggir logo agar tinggi 42px & 46px terisi penuh
+        if (hasVisiblePixel && maxX > minX && maxY > minY) {
+          var cropW = maxX - minX + 1;
+          var cropH = maxY - minY + 1;
+          var cropCanvas = document.createElement('canvas');
+          cropCanvas.width = cropW;
+          cropCanvas.height = cropH;
+          cropCanvas.getContext('2d').drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+          imgEl.src = cropCanvas.toDataURL('image/png');
+        } else {
+          imgEl.src = canvas.toDataURL('image/png');
+        }
+      };
+
+      tempImg.onerror = function() {
+        imgEl.src = dataUri;
+      };
+
+      tempImg.src = dataUri;
+    }
+
+    function goBackToInputPage() {
+      if (WEB_APP_BASE_URL) {
+        window.open(WEB_APP_BASE_URL, '_top');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(url) {
+          if (url) window.open(url, '_top');
+        })
+        .getWebAppUrl();
+    }
+
+    function loadData() {
+      document.getElementById('loadingOverlay').style.display = 'flex';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          GLOBAL_DATA = res || {
+            timeline: { items: [], faseSummary: [], meta: {} },
+            logHarian: [],
+            risks: [],
+            issues: []
+          };
+
+          if (GLOBAL_DATA.generatedAt) {
+            document.getElementById('headerLastUpdate').textContent = GLOBAL_DATA.generatedAt;
+          }
+
+          initTopFaseFilter();
+          applyTopFilters();
+          renderDurasiProgram();
+          renderFaseBarChart();
+          initKurvaSFilters();
+          updateRiskChips();
+          renderRiskTable();
+          updateIssueChips();
+          renderIssueTable();
+
+          document.getElementById('loadingOverlay').style.display = 'none';
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById('loadingOverlay').style.display = 'none';
+          alert('Gagal memuat data dashboard: ' + (err && err.message ? err.message : err));
+        })
+        .getDashboardData();
+    }
+
+    function initTopFaseFilter() {
+      var items = GLOBAL_DATA.timeline.items || [];
+      var faseList = [];
+      var faseSeen = {};
+
+      items.forEach(function(it) {
+        if (it.fase && !faseSeen[it.fase]) {
+          faseSeen[it.fase] = true;
+          faseList.push(it.fase);
+        }
+      });
+
+      var sel = document.getElementById('filterFase');
+      var prevVal = sel.value;
+      sel.innerHTML = '<option value="ALL">Semua Fase (Keseluruhan Program — ' + faseList.length + ' Fase)</option>';
+      faseList.forEach(function(f) {
+        var opt = document.createElement('option');
+        opt.value = f;
+        opt.textContent = f;
+        sel.appendChild(opt);
+      });
+
+      if (faseSeen[prevVal]) sel.value = prevVal;
+    }
+
+    function resetTopFilters() {
+      document.getElementById('filterFase').value = 'ALL';
+      document.getElementById('filterStatus').value = 'ALL';
+      document.getElementById('timelineSearchInput').value = '';
+      applyTopFilters();
+    }
+
+    function renderStatusPieChart(selesai, ongoing, belumMulai, total) {
+      var ctx = document.getElementById('statusPieChart').getContext('2d');
+      if (statusPieInstance) statusPieInstance.destroy();
+
+      var labels = [];
+      var dataVals = [];
+      var bgColors = [];
+
+      if (selesai > 0) { labels.push('Selesai'); dataVals.push(selesai); bgColors.push('#15803d'); }
+      if (ongoing > 0) { labels.push('On-going'); dataVals.push(ongoing); bgColors.push('#1967d2'); }
+      if (belumMulai > 0) { labels.push('Belum Mulai'); dataVals.push(belumMulai); bgColors.push('#dc2626'); }
+
+      if (dataVals.length === 0) {
+        labels = ['Kosong'];
+        dataVals = [1];
+        bgColors = ['#e2e8f0'];
+      }
+
+      statusPieInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: dataVals,
+            backgroundColor: bgColors,
+            borderColor: '#ffffff',
+            borderWidth: 3,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '56%',
+          layout: { padding: { top: 22, bottom: 22, left: 46, right: 46 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: total > 0,
+              callbacks: {
+                label: function(c) {
+                  var v = c.parsed || 0;
+                  var p = total > 0 ? ((v / total) * 100).toFixed(2) : '0.00';
+                  return ' ' + c.label + ': ' + v + ' (' + p + '%)';
+                }
+              }
+            },
+            datalabels: {
+              display: total > 0,
+              align: 'end',
+              anchor: 'end',
+              offset: 4,
+              color: function(c) { return bgColors[c.dataIndex] || '#1e293b'; },
+              font: { family: "'Poppins', sans-serif", weight: '800', size: 11 },
+              formatter: function(val, c) {
+                var lbl = c.chart.data.labels[c.dataIndex];
+                var p = total > 0 ? ((val / total) * 100).toFixed(2) : '0.00';
+                return lbl + '\n' + val + ' (' + p + '%)';
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function applyTopFilters() {
+      var faseVal = document.getElementById('filterFase').value;
+      var statusVal = document.getElementById('filterStatus').value;
+      var items = GLOBAL_DATA.timeline.items || [];
+
+      var byFase = items.filter(function(it) {
+        return faseVal === 'ALL' || it.fase === faseVal;
+      });
+      var filtered = byFase.filter(function(it) {
+        return statusVal === 'ALL' || it.status === statusVal;
+      });
+
+      var total = byFase.length, selesai = 0, ongoing = 0, delayed = 0, belumMulai = 0;
+      byFase.forEach(function(it) {
+        if (it.status === 'Selesai') selesai++;
+        else if (it.status === 'Delayed') delayed++;
+        else if (it.status === 'On-going') ongoing++;
+        else belumMulai++;
+      });
+
+      var belumSelesai = ongoing + belumMulai + delayed;
+      document.getElementById('scTotal').textContent = total;
+      document.getElementById('scSelesai').textContent = selesai;
+      document.getElementById('scSelesaiPct').textContent = (total > 0 ? ((selesai / total) * 100).toFixed(2) : '0.00') + '%';
+      document.getElementById('scOngoing').textContent = ongoing;
+      document.getElementById('scOngoingPct').textContent = (total > 0 ? ((ongoing / total) * 100).toFixed(2) : '0.00') + '%';
+      document.getElementById('scBelum').textContent = belumSelesai;
+      document.getElementById('scBelumPct').textContent = (total > 0 ? ((belumSelesai / total) * 100).toFixed(2) : '0.00') + '%';
+      document.getElementById('scBelumSub').textContent = ongoing + ' On-going • ' + delayed + ' Delayed • ' + belumMulai + ' Belum Mulai';
+      document.getElementById('pieCenterTotal').textContent = total;
+
+      renderStatusPieChart(selesai, ongoing, delayed, belumMulai, total);
+      renderOverallGaugeChart(filtered, faseVal);
+      renderTimelineTable();
+    }
+
+    function renderStatusPieChart(selesai, ongoing, delayed, belumMulai, total) {
+      var ctx = document.getElementById('statusPieChart').getContext('2d');
+      if (statusPieInstance) statusPieInstance.destroy();
+      var labels = [], dataVals = [], bgColors = [];
+      if (selesai > 0) { labels.push('Selesai'); dataVals.push(selesai); bgColors.push('#15803d'); }
+      if (ongoing > 0) { labels.push('On-going'); dataVals.push(ongoing); bgColors.push('#1967d2'); }
+      if (delayed > 0) { labels.push('Delayed'); dataVals.push(delayed); bgColors.push('#b91c1c'); }
+      if (belumMulai > 0) { labels.push('Belum Mulai'); dataVals.push(belumMulai); bgColors.push('#dc2626'); }
+      if (!dataVals.length) { labels = ['Kosong']; dataVals = [1]; bgColors = ['#e2e8f0']; }
+
+      statusPieInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels: labels, datasets: [{ data: dataVals, backgroundColor: bgColors, borderColor: '#ffffff', borderWidth: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '56%', plugins: { legend: { display: false }, datalabels: { display: false } } }
+      });
+    }
+
+    function renderOverallGaugeChart(items, faseVal) {
+      var count = items.length;
+      var sumTarget = 0;
+      var sumAktual = 0;
+
+      items.forEach(function(it) {
+        sumTarget += (it.targetPct || 0);
+        sumAktual += (it.aktualPct || 0);
+      });
+
+      var avgTarget = count > 0 ? Math.round((sumTarget / count) * 100) / 100 : 0;
+      var avgAktual = count > 0 ? Math.round((sumAktual / count) * 100) / 100 : 0;
+      var deviasi = Math.round((avgAktual - avgTarget) * 100) / 100;
+
+      var badgeText = (faseVal === 'ALL' ? 'Semua Fase' : faseVal.split('—')[0].trim()) + ' (' + count + ' Aktivitas)';
+      document.getElementById('gaugeBadge').textContent = badgeText;
+      document.getElementById('gaugeTargetVal').textContent = avgTarget.toFixed(2) + '%';
+      document.getElementById('gaugeAktualVal').textContent = avgAktual.toFixed(2) + '%';
+
+      var devEl = document.getElementById('gaugeDeviasi');
+      var sign = deviasi > 0 ? '+' : '';
+      devEl.textContent = 'Deviasi: ' + sign + deviasi.toFixed(2) + '% dari Target';
+      devEl.className = 'deviasi-pill ' + (deviasi >= 0 ? 'pos' : 'neg');
+
+      gaugeRingVisible = [true, true];
+      document.getElementById('legGaugeAktual').classList.remove('is-hidden');
+      document.getElementById('legGaugeTarget').classList.remove('is-hidden');
+      document.getElementById('gaugeStatAktualBox').classList.remove('dimmed');
+      document.getElementById('gaugeStatTargetBox').classList.remove('dimmed');
+
+      var ctx = document.getElementById('overallGaugeChart').getContext('2d');
+      if (overallGaugeInstance) overallGaugeInstance.destroy();
+
+      overallGaugeInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          datasets: [
+            {
+              label: 'Aktual (%)',
+              data: [avgAktual, Math.max(0, 100 - avgAktual)],
+              backgroundColor: ['#15803d', '#e2e8f0'],
+              borderWidth: 0,
+              weight: 1.15
+            },
+            {
+              label: 'Target (%)',
+              data: [avgTarget, Math.max(0, 100 - avgTarget)],
+              backgroundColor: ['#245d96', '#cbd5e1'],
+              borderWidth: 0,
+              weight: 0.85
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          rotation: -90,
+          circumference: 180,
+          cutout: '64%',
+          layout: { padding: { top: 4, bottom: 26, left: 12, right: 12 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(c) {
+                  var ringName = c.datasetIndex === 0 ? 'Aktual' : 'Target';
+                  if (c.dataIndex === 1) return ' Sisa ' + ringName + ': ' + c.parsed.toFixed(2) + '%';
+                  return ' ' + ringName + ': ' + c.parsed.toFixed(2) + '%';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function toggleGaugeRing(datasetIdx) {
+      if (!overallGaugeInstance) return;
+      gaugeRingVisible[datasetIdx] = !gaugeRingVisible[datasetIdx];
+      overallGaugeInstance.setDatasetVisibility(datasetIdx, gaugeRingVisible[datasetIdx]);
+      overallGaugeInstance.update();
+
+      if (datasetIdx === 0) {
+        document.getElementById('legGaugeAktual').classList.toggle('is-hidden', !gaugeRingVisible[0]);
+        document.getElementById('gaugeStatAktualBox').classList.toggle('dimmed', !gaugeRingVisible[0]);
+      } else {
+        document.getElementById('legGaugeTarget').classList.toggle('is-hidden', !gaugeRingVisible[1]);
+        document.getElementById('gaugeStatTargetBox').classList.toggle('dimmed', !gaugeRingVisible[1]);
+      }
+    }
+
+    function renderDurasiProgram() {
+      var meta = GLOBAL_DATA.timeline.meta || {};
+      var total = Number(meta.totalDurasi) || 0;
+      var berjalan = Number(meta.sudahBerjalan) || 0;
+      var sisa = Number(meta.sisaHari) || 0;
+
+      if (total <= 0 && (berjalan > 0 || sisa > 0)) {
+        total = berjalan + sisa;
+      }
+
+      var pctBerjalan = total > 0 ? ((berjalan / total) * 100).toFixed(1) : '0.0';
+      var pctSisa = total > 0 ? ((sisa / total) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('durasiTotalBadge').textContent = total + ' Hari Kalender';
+      document.getElementById('durasiPeriodeText').textContent =
+        'Mulai: ' + (meta.mulaiProyek || '-') + ' s.d. Selesai: ' + (meta.selesaiProyek || '-');
+      document.getElementById('durasiPctBadge').textContent = pctBerjalan + '% Waktu Berjalan';
+
+      var fillW = total > 0 ? Math.min(100, Math.max(12, (berjalan / total) * 100)) : 50;
+      document.getElementById('durasiFillBar').style.width = fillW + '%';
+      document.getElementById('durasiFillBar').textContent = berjalan + ' Hari (' + pctBerjalan + '%)';
+      document.getElementById('durasiRemBar').textContent = sisa + ' Hari (' + pctSisa + '%)';
+
+      document.getElementById('statBerjalan').textContent = berjalan;
+      document.getElementById('statSisa').textContent = sisa;
+      document.getElementById('statTotalDurasi').textContent = total;
+    }
+
+    function toggleDurasiSegment(key) {
+      durasiSegmentMuted[key] = !durasiSegmentMuted[key];
+
+      if (key === 'berjalan') {
+        document.getElementById('durasiFillBar').classList.toggle('is-muted', durasiSegmentMuted.berjalan);
+        document.getElementById('legDurasiBerjalan').classList.toggle('is-hidden', durasiSegmentMuted.berjalan);
+        document.getElementById('boxStatBerjalan').classList.toggle('is-highlighted', !durasiSegmentMuted.berjalan && durasiSegmentMuted.sisa);
+      } else {
+        document.getElementById('durasiRemBar').classList.toggle('is-muted', durasiSegmentMuted.sisa);
+        document.getElementById('legDurasiSisa').classList.toggle('is-hidden', durasiSegmentMuted.sisa);
+        document.getElementById('boxStatSisa').classList.toggle('is-highlighted', !durasiSegmentMuted.sisa && durasiSegmentMuted.berjalan);
+      }
+    }
+
+    function renderFaseBarChart() {
+      var summary = GLOBAL_DATA.timeline.faseSummary || [];
+      var labels = summary.map(function(s) {
+        var parts = s.fase.split('—');
+        return parts.length > 1 ? [parts[0].trim(), parts[1].trim()] : s.fase;
+      });
+      var aktualData = summary.map(function(s) { return s.aktualPct; });
+      var targetData = summary.map(function(s) { return s.targetPct; });
+
+      var ctx = document.getElementById('faseBarChart').getContext('2d');
+      if (faseBarInstance) faseBarInstance.destroy();
+
+      faseBarInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Aktual Progres (%)',
+              data: aktualData,
+              backgroundColor: '#16a34a',
+              borderRadius: 6,
+              barPercentage: 0.72,
+              categoryPercentage: 0.65
+            },
+            {
+              label: 'Target Progres (%)',
+              data: targetData,
+              backgroundColor: '#f59e0b',
+              borderRadius: 6,
+              barPercentage: 0.72,
+              categoryPercentage: 0.65
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 24 } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 110,
+              ticks: {
+                stepSize: 25,
+                callback: function(v) { return v <= 100 ? v + '%' : ''; },
+                font: { family: "'Poppins', sans-serif", size: 11, weight: '600' },
+                color: '#64748b'
+              },
+              grid: { color: '#e2e8f0' }
+            },
+            x: {
+              ticks: {
+                font: { family: "'Poppins', sans-serif", size: 11, weight: '700' },
+                color: '#1e293b'
+              },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              anchor: 'end',
+              align: 'end',
+              offset: 2,
+              font: { family: "'Poppins', sans-serif", size: 10.5, weight: '800' },
+              color: function(c) { return c.datasetIndex === 0 ? '#15803d' : '#d97706'; },
+              formatter: function(v) { return Math.round(v) + '%'; }
+            }
+          }
+        }
+      });
+    }
+
+    function toggleFaseBarDataset(idx) {
+      if (!faseBarInstance) return;
+      var isVis = faseBarInstance.isDatasetVisible(idx);
+      faseBarInstance.setDatasetVisibility(idx, !isVis);
+      faseBarInstance.update();
+
+      var el = document.getElementById(idx === 0 ? 'legFaseAktual' : 'legFaseTarget');
+      if (el) {
+        el.style.textDecoration = isVis ? 'line-through' : 'none';
+        el.style.opacity = isVis ? '0.5' : '1';
+      }
+    }
+
+    function initKurvaSFilters() {
+      var items = GLOBAL_DATA.timeline.items || [];
+      var faseSelect = document.getElementById('kurvaFilterFase');
+      var seen = {};
+      var fases = [];
+
+      items.forEach(function(it) {
+        if (it.fase && !seen[it.fase]) {
+          seen[it.fase] = true;
+          fases.push(it.fase);
+        }
+      });
+
+      faseSelect.innerHTML = '';
+      fases.forEach(function(f) {
+        var opt = document.createElement('option');
+        opt.value = f;
+        opt.textContent = f;
+        faseSelect.appendChild(opt);
+      });
+
+      onKurvaFaseChange();
+    }
+
+    function onKurvaFaseChange(preselectAktivitas) {
+      var selectedFase = document.getElementById('kurvaFilterFase').value;
+      var items = GLOBAL_DATA.timeline.items || [];
+      var subSelect = document.getElementById('kurvaFilterSubtask');
+
+      var subItems = items.filter(function(it) {
+        return it.fase === selectedFase;
+      });
+
+      subSelect.innerHTML = '';
+      subItems.forEach(function(it) {
+        var opt = document.createElement('option');
+        opt.value = it.aktivitas;
+        opt.textContent = it.labelLengkap;
+        subSelect.appendChild(opt);
+      });
+
+      if (preselectAktivitas) {
+        subSelect.value = preselectAktivitas;
+      }
+
+      renderKurvaSChart();
+    }
+
+    function selectSubtaskForKurvaS(faseName, aktivitasName) {
+      var faseSelect = document.getElementById('kurvaFilterFase');
+      if (faseName) {
+        faseSelect.value = faseName;
+      }
+      onKurvaFaseChange(aktivitasName);
+
+      var sec = document.getElementById('sec-kurva-s');
+      if (sec) {
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderKurvaSChart() {
+      var selectedAkt = document.getElementById('kurvaFilterSubtask').value;
+      var items = GLOBAL_DATA.timeline.items || [];
+      var logs = GLOBAL_DATA.logHarian || [];
+
+      var taskObj = null;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].aktivitas === selectedAkt) {
+          taskObj = items[i];
+          break;
+        }
+      }
+
+      if (!taskObj) return;
+
+      document.getElementById('kurvaPicBadge').textContent = 'PIC: ' + (taskObj.pic || '-');
+      var jadwalStr = (taskObj.mulai || '-') + ' – ' + (taskObj.selesai || '-');
+      if (taskObj.durasiHari > 0) jadwalStr += ' (' + taskObj.durasiHari + ' Hari)';
+      document.getElementById('kurvaInfoJadwal').textContent = jadwalStr;
+
+      document.getElementById('kurvaInfoTargetLbl').textContent = 'Target s.d. ' + (taskObj.selesai || '-');
+      document.getElementById('kurvaInfoTargetVal').textContent = taskObj.targetPct.toFixed(1) + '%';
+      document.getElementById('kurvaInfoAktualVal').textContent = taskObj.aktualPct.toFixed(1) + '%';
+
+      var dev = Math.round((taskObj.aktualPct - taskObj.targetPct) * 10) / 10;
+      var statusBox = document.getElementById('kurvaInfoStatusBox');
+      var devValEl = document.getElementById('kurvaInfoDeviasiVal');
+
+      if (dev >= 0) {
+        statusBox.style.background = '#f0fdf4';
+        statusBox.style.borderColor = '#bbf7d0';
+        devValEl.style.color = '#15803d';
+        devValEl.textContent = '+' + dev.toFixed(1) + '% • ON TRACK ✓';
+      } else {
+        statusBox.style.background = '#fef2f2';
+        statusBox.style.borderColor = '#fecaca';
+        devValEl.style.color = '#dc2626';
+        devValEl.textContent = dev.toFixed(1) + '% • DELAY / AT RISK ⚠';
+      }
+
+      var taskLogs = logs.filter(function(l) {
+        return l.aktivitas.toLowerCase() === selectedAkt.toLowerCase();
+      });
+
+      var labels = [];
+      var targetSeries = [];
+      var aktualSeries = [];
+
+      if (taskLogs.length > 0) {
+        taskLogs.forEach(function(l) {
+          labels.push(l.tanggalLabel);
+          targetSeries.push(l.targetPct);
+          aktualSeries.push(l.aktualPct);
+        });
+      } else {
+        labels = [taskObj.mulai || 'Mulai', taskObj.selesai || 'Selesai'];
+        targetSeries = [0, taskObj.targetPct];
+        aktualSeries = [0, taskObj.aktualPct];
+      }
+
+      var ctx = document.getElementById('kurvaSChart').getContext('2d');
+      if (kurvaSInstance) kurvaSInstance.destroy();
+
+      kurvaSInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Target Rencana (%)',
+              data: targetSeries,
+              borderColor: '#1967d2',
+              backgroundColor: 'rgba(25, 103, 210, 0.08)',
+              borderWidth: 2.5,
+              borderDash: [6, 5],
+              pointRadius: 3.5,
+              pointBackgroundColor: '#1967d2',
+              tension: 0.25,
+              fill: false
+            },
+            {
+              label: 'Aktual Realisasi (%)',
+              data: aktualSeries,
+              borderColor: '#15803d',
+              backgroundColor: 'rgba(21, 128, 61, 0.12)',
+              borderWidth: 3,
+              pointRadius: 4,
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: '#15803d',
+              pointBorderWidth: 2.5,
+              tension: 0.25,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 105,
+              ticks: {
+                stepSize: 25,
+                callback: function(v) { return v <= 100 ? v + '%' : ''; },
+                font: { family: "'Poppins', sans-serif", size: 11, weight: '600' },
+                color: '#64748b'
+              },
+              grid: { color: '#e2e8f0' }
+            },
+            x: {
+              ticks: {
+                maxTicksLimit: 12,
+                font: { family: "'Poppins', sans-serif", size: 10.5, weight: '600' },
+                color: '#64748b'
+              },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            datalabels: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(c) {
+                  return ' ' + c.dataset.label + ': ' + c.parsed.y.toFixed(2) + '%';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function toggleKurvaDataset(idx) {
+      if (!kurvaSInstance) return;
+      var isVis = kurvaSInstance.isDatasetVisible(idx);
+      kurvaSInstance.setDatasetVisibility(idx, !isVis);
+      kurvaSInstance.update();
+
+      var el = document.getElementById(idx === 0 ? 'legKurvaTarget' : 'legKurvaAktual');
+      if (el) {
+        el.style.textDecoration = isVis ? 'line-through' : 'none';
+        el.style.opacity = isVis ? '0.45' : '1';
+      }
+    }
+
+    function updateRiskChips() {
+      var risks = GLOBAL_DATA.risks || [];
+      var counts = { ALL: risks.length, Critical: 0, High: 0, Medium: 0, Low: 0 };
+      risks.forEach(function(r) {
+        if (counts[r.level] !== undefined) counts[r.level]++;
+      });
+
+      document.getElementById('riskTotalBadge').textContent = 'Total: ' + risks.length + ' Risiko';
+      document.querySelectorAll('#riskLevelChips .filter-chip').forEach(function(btn) {
+        var lvl = btn.getAttribute('data-level');
+        var lbl = (lvl === 'ALL') ? 'Semua' : lvl;
+        btn.textContent = lbl + ' (' + (counts[lvl] || 0) + ')';
+      });
+    }
+
+    function setRiskLevel(lvl, btnEl) {
+      selectedRiskLevel = lvl;
+      document.querySelectorAll('#riskLevelChips .filter-chip').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      btnEl.classList.add('active');
+      renderRiskTable();
+    }
+
+    function renderRiskTable() {
+      var tbody = document.getElementById('riskTableBody');
+      var q = (document.getElementById('riskSearchInput').value || '').toLowerCase().trim();
+      var risks = GLOBAL_DATA.risks || [];
+
+      var filtered = risks.filter(function(r) {
+        var matchLvl = (selectedRiskLevel === 'ALL' || r.level === selectedRiskLevel);
+        var matchQ = !q ||
+          (r.id && r.id.toLowerCase().indexOf(q) > -1) ||
+          (r.uraian && r.uraian.toLowerCase().indexOf(q) > -1) ||
+          (r.dampak && r.dampak.toLowerCase().indexOf(q) > -1) ||
+          (r.mitigasi && r.mitigasi.toLowerCase().indexOf(q) > -1);
+        return matchLvl && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Tidak ada data risiko yang sesuai filter.</td></tr>';
+        return;
+      }
+
+      var html = '';
+      filtered.forEach(function(r) {
+        var lvlClass = 'lvl-' + String(r.level || 'medium').toLowerCase();
+        html += '<tr>' +
+          '<td class="col-code">' + escapeHtml(r.id) + '</td>' +
+          '<td class="col-title-cell">' + escapeHtml(r.uraian) + '</td>' +
+          '<td>' + formatHangingBullets(r.dampak) + '</td>' +
+          '<td>' + formatHangingBullets(r.mitigasi) + '</td>' +
+          '<td style="text-align:center;"><span class="badge-pill ' + lvlClass + '">' + escapeHtml(r.level) + '</span></td>' +
+        '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    function updateIssueChips() {
+      var issues = GLOBAL_DATA.issues || [];
+      var counts = { 'ALL': issues.length, 'Open': 0, 'Proses Tindak Lanjut': 0, 'Selesai': 0 };
+      issues.forEach(function(isu) {
+        if (counts[isu.status] !== undefined) counts[isu.status]++;
+      });
+
+      document.getElementById('issueTotalBadge').textContent = 'Total: ' + issues.length + ' Isu';
+      document.querySelectorAll('#issueStatusChips .filter-chip').forEach(function(btn) {
+        var st = btn.getAttribute('data-status');
+        var lbl = (st === 'ALL') ? 'Semua' : st;
+        btn.textContent = lbl + ' (' + (counts[st] || 0) + ')';
+      });
+    }
+
+    function setIssueStatus(st, btnEl) {
+      selectedIssueStatus = st;
+      document.querySelectorAll('#issueStatusChips .filter-chip').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      btnEl.classList.add('active');
+      renderIssueTable();
+    }
+
+    function renderIssueTable() {
+      var tbody = document.getElementById('issueTableBody');
+      var q = (document.getElementById('issueSearchInput').value || '').toLowerCase().trim();
+      var issues = GLOBAL_DATA.issues || [];
+
+      var filtered = issues.filter(function(isu) {
+        var matchSt = (selectedIssueStatus === 'ALL' || isu.status === selectedIssueStatus);
+        var matchQ = !q ||
+          (isu.id && isu.id.toLowerCase().indexOf(q) > -1) ||
+          (isu.uraian && isu.uraian.toLowerCase().indexOf(q) > -1) ||
+          (isu.tindakLanjut && isu.tindakLanjut.toLowerCase().indexOf(q) > -1) ||
+          (isu.rincianTindakLanjut && isu.rincianTindakLanjut.toLowerCase().indexOf(q) > -1);
+        return matchSt && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Tidak ada data isu/hambatan yang sesuai filter.</td></tr>';
+        return;
+      }
+
+      var html = '';
+      filtered.forEach(function(isu) {
+        var dmpLow = String(isu.dampak || '').toLowerCase();
+        var dmpClass = dmpLow.indexOf('tinggi') > -1 ? 'dmp-tinggi' : (dmpLow.indexOf('rendah') > -1 ? 'dmp-rendah' : 'dmp-sedang');
+
+        var stClass = 'st-open';
+        var stIcon = '● ';
+        if (isu.status === 'Selesai') { stClass = 'st-selesai'; stIcon = '✓ '; }
+        else if (isu.status === 'Proses Tindak Lanjut') { stClass = 'st-proses'; stIcon = '▶ '; }
+
+        var tlText = isu.tindakLanjut || isu.rincianTindakLanjut || '-';
+        html += '<tr>' +
+          '<td class="col-code">' + escapeHtml(isu.id) + '</td>' +
+          '<td class="col-title-cell">' + escapeHtml(isu.uraian) + '</td>' +
+          '<td><span class="badge-pill ' + dmpClass + '">' + escapeHtml(isu.dampak || '-') + '</span></td>' +
+          '<td>' + formatHangingBullets(tlText) + '</td>' +
+          '<td style="text-align:center;"><span class="badge-pill ' + stClass + '">' + stIcon + escapeHtml(isu.status) + '</span></td>' +
+        '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderTimelineTable() {
+      var tbody = document.getElementById('timelineTableBody');
+      var faseVal = document.getElementById('filterFase').value;
+      var statusVal = document.getElementById('filterStatus').value;
+      var q = (document.getElementById('timelineSearchInput').value || '').toLowerCase().trim();
+      var items = GLOBAL_DATA.timeline.items || [];
+
+      var filtered = items.filter(function(it) {
+        var matchFase = (faseVal === 'ALL' || it.fase === faseVal);
+        var matchSt = (statusVal === 'ALL' || it.status === statusVal);
+        var matchQ = !q ||
+          (it.no && it.no.toLowerCase().indexOf(q) > -1) ||
+          (it.fase && it.fase.toLowerCase().indexOf(q) > -1) ||
+          (it.aktivitas && it.aktivitas.toLowerCase().indexOf(q) > -1) ||
+          (it.pic && it.pic.toLowerCase().indexOf(q) > -1) ||
+          (it.catatan && it.catatan.toLowerCase().indexOf(q) > -1);
+        return matchFase && matchSt && matchQ;
+      });
+
+      document.getElementById('timelineTotalBadge').textContent = filtered.length + ' Aktivitas';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Tidak ada aktivitas timeline yang sesuai pencarian/filter.</td></tr>';
+        return;
+      }
+
+      var html = '';
+      filtered.forEach(function(it) {
+        var stClass = 'st-belum';
+        var stLabel = '• Belum Mulai';
+        if (it.status === 'Selesai') { stClass = 'st-selesai'; stLabel = '✓ Selesai'; }
+        else if (it.status === 'Delayed') { stClass = 'st-delayed'; stLabel = '! Delayed'; }
+        else if (it.status === 'On-going') { stClass = 'st-ongoing'; stLabel = '• On-going'; }
+
+        var fillPct = Math.min(100, Math.max(0, it.aktualPct || 0));
+        var safeFase = escapeAttr(it.fase);
+        var safeAkt = escapeAttr(it.aktivitas);
+
+        html += '<tr class="timeline-row-clickable" title="Klik untuk melihat Kurva S aktivitas ini" onclick="selectSubtaskForKurvaS(\'' + safeFase + '\', \'' + safeAkt + '\')">' +
+          '<td style="font-weight:800; color:#0d2b52; white-space:nowrap;">' + escapeHtml(it.no) + '</td>' +
+          '<td>' +
+            '<div class="fase-tag-mini">' + escapeHtml(it.fase) + '</div>' +
+            '<div style="font-weight:700; color:#0f172a;">' + escapeHtml(it.aktivitas) + '</div>' +
+          '</td>' +
+          '<td style="font-weight:600; color:#334155;">' + escapeHtml(it.pic || '-') + '</td>' +
+          '<td style="white-space:nowrap; font-size:11.5px;">' + escapeHtml((it.mulai || '-') + ' – ' + (it.selesai || '-')) + '</td>' +
+          '<td style="font-weight:700; color:#334155; white-space:nowrap;">' + Math.round(it.targetPct) + '%</td>' +
+          '<td style="white-space:nowrap;">' +
+            '<div style="font-weight:800; color:#15803d;">' + Math.round(it.aktualPct) + '%</div>' +
+            '<div class="mini-prog-track"><div class="mini-prog-fill" style="width:' + fillPct + '%;"></div></div>' +
+          '</td>' +
+          '<td style="text-align:center;"><span class="badge-pill ' + stClass + '">' + stLabel + '</span></td>' +
+          '<td style="font-size:11.5px; color:#475569;">' + escapeHtml(it.catatan || '-') + '</td>' +
+        '</tr>';
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function formatHangingBullets(rawText) {
+      if (!rawText) return '-';
+      var lines = String(rawText).split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+      if (lines.length === 0) return '-';
+
+      var html = '<div class="bullet-list">';
+      lines.forEach(function(line) {
+        var numMatch = line.match(/^(\d+\.)\s+(.*)$/);
+        var bulMatch = line.match(/^[•\-\*]\s+(.*)$/);
+
+        if (numMatch) {
+          html += '<div class="bullet-item">' +
+            '<span class="bullet-marker">' + escapeHtml(numMatch[1]) + '</span>' +
+            '<span class="bullet-text">' + escapeHtml(numMatch[2]) + '</span>' +
+          '</div>';
+        } else if (bulMatch) {
+          html += '<div class="bullet-item">' +
+            '<span class="bullet-marker">•</span>' +
+            '<span class="bullet-text">' + escapeHtml(bulMatch[1]) + '</span>' +
+          '</div>';
+        } else {
+          html += '<div class="bullet-item">' +
+            '<span class="bullet-text">' + escapeHtml(line) + '</span>' +
+          '</div>';
+        }
+      });
+      html += '</div>';
+      return html;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
+        
+
